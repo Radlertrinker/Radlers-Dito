@@ -1,0 +1,12 @@
+[
+  { "id": "std-01", "kategorien": ["Hat was mit Piraten zu tun", "Findet man im Kühlschrank"], "quelle": "standard" },
+  { "id": "std-02", "kategorien": ["Etwas, das man im Schwimmbad sieht", "Typisch deutsch"], "quelle": "standard" },
+  { "id": "std-03", "kategorien": ["Dinge, die man im Gesicht trägt", "Etwas, das man am Strand macht"], "quelle": "standard" },
+  { "id": "std-04", "kategorien": ["Berühmte Superhelden", "Was man in einer WG-Küche findet"], "quelle": "standard" },
+  { "id": "std-05", "kategorien": ["Länder mit gutem Essen", "Dinge, die laut sind"], "quelle": "standard" },
+  { "id": "std-06", "kategorien": ["Was man zu einer Party mitbringt", "Tiere im Zoo"], "quelle": "standard" },
+  { "id": "std-07", "kategorien": ["Typische Ausreden fürs Zuspätkommen", "Dinge mit Rädern"], "quelle": "standard" },
+  { "id": "std-08", "kategorien": ["Was man auf einer Insel braucht", "Etwas, das rot ist"], "quelle": "standard" },
+  { "id": "std-09", "kategorien": ["Berufe mit Uniform", "Dinge, die man im Winter macht"], "quelle": "standard" },
+  { "id": "std-10", "kategorien": ["Was in eine Brotdose gehört", "Bekannte Märchenfiguren"], "quelle": "standard" }
+]

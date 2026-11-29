@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e6fd9">
+<meta name="color-scheme" content="light only">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Radlers Dito">
+<title>Radlers Dito</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e6fd9'/%3E%3Cg fill='%23fff'%3E%3Crect x='10' y='10' width='12' height='12' rx='3'/%3E%3Crect x='26' y='10' width='12' height='12' rx='3'/%3E%3Crect x='42' y='10' width='12' height='12' rx='3' fill='%2314b8c4'/%3E%3Crect x='10' y='26' width='12' height='12' rx='3'/%3E%3Crect x='26' y='26' width='12' height='12' rx='3' fill='%2314b8c4'/%3E%3Crect x='42' y='26' width='12' height='12' rx='3'/%3E%3Crect x='10' y='42' width='12' height='12' rx='3' fill='%2314b8c4'/%3E%3Crect x='26' y='42' width='12' height='12' rx='3'/%3E%3Crect x='42' y='42' width='12' height='12' rx='3'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{
+  --navy:#12315a; --navy-2:#3b5578; --muted:#6b7f99;
+  --blue:#1e6fd9; --blue-d:#1658b3; --turq:#14b8c4; --turq-d:#0e98a2;
+  --bg:#eaf6ff; --card:#ffffff; --line:#d5e6f7; --soft:#f3f9ff;
+  --gold:#ffcf3d; --gold-d:#c99400; --green:#3cc46b; --green-d:#1f9a4a; --red:#ff6b6b; --red-d:#d33b3b;
+  --amber:#f59e0b; --amber-bg:#fff7e6;
+  --k0:#1e6fd9; --k1:#14b8c4; --k2:#7c5cd6;
+  --radius:16px; --shadow:0 6px 20px rgba(18,49,90,.10);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color:var(--navy); background:#fff; background-image:linear-gradient(#eaf6ff,#fff 420px);
+  background-repeat:no-repeat; min-height:100vh; min-height:100dvh;
+  -webkit-text-size-adjust:100%; text-size-adjust:100%;
+}
+button,input{font:inherit;color:inherit}
+.hidden{display:none!important}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px calc(28px + env(safe-area-inset-bottom))}
+
+/* Kopfzeile */
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(90deg,var(--blue),var(--turq));color:#fff;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;box-shadow:0 2px 10px rgba(18,49,90,.15)}
+.top-in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;letter-spacing:.2px}
+.logo-mark{width:26px;height:26px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:3px;background:rgba(255,255,255,.22);border-radius:7px}
+.logo-mark i{background:#fff;border-radius:2px}.logo-mark i:nth-child(3),.logo-mark i:nth-child(5),.logo-mark i:nth-child(7){background:#9ff0f6}
+.top .sp{flex:1}
+.chip-code{background:rgba(255,255,255,.2);border-radius:999px;padding:4px 10px;font-weight:700;font-size:14px;letter-spacing:2px}
+.icon-btn{border:0;background:rgba(255,255,255,.2);color:#fff;width:36px;height:36px;border-radius:50%;font-weight:800;font-size:17px;cursor:pointer}
+
+/* Karten / Elemente */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin:14px 0;border:1px solid var(--line)}
+h1{font-size:28px;margin:18px 0 4px}
+h2{font-size:19px;margin:0 0 10px}
+h3{font-size:16px;margin:0 0 8px}
+p{margin:6px 0;line-height:1.45}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+.inp{width:100%;border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-size:17px;background:#fff;outline:none;transition:border-color .15s}
+.inp:focus{border-color:var(--turq)}
+.inp.code{text-transform:uppercase;letter-spacing:6px;font-weight:800;text-align:center;font-size:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:13px 18px;font-weight:700;font-size:16px;cursor:pointer;min-height:48px;transition:transform .05s, filter .15s}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.primary{background:linear-gradient(90deg,var(--blue),var(--turq));color:#fff;box-shadow:0 4px 12px rgba(30,111,217,.25)}
+.btn.secondary{background:var(--soft);color:var(--blue);border:2px solid var(--line)}
+.btn.ghost{background:transparent;color:var(--muted)}
+.btn.danger{background:#fff0f0;color:var(--red-d);border:2px solid #ffd3d3}
+.btn.block{width:100%}
+.btn.sm{min-height:36px;padding:7px 12px;font-size:14px;border-radius:10px}
+.row{display:flex;gap:10px;align-items:center}
+.row.wrap-r{flex-wrap:wrap}
+.grow{flex:1}
+.center{text-align:center}
+.mt{margin-top:12px}
+.linkbtn{background:none;border:0;color:var(--blue);font-weight:600;cursor:pointer;padding:8px;font-size:14px;text-decoration:underline}
+
+/* Overlay beim Start */
+.overlay{position:fixed;inset:0;z-index:100;background:linear-gradient(#eaf6ff,#fff);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.spinner{width:56px;height:56px;border-radius:50%;border:6px solid var(--line);border-top-color:var(--turq);animation:spin 1s linear infinite;margin-bottom:18px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.boot-grid{display:grid;grid-template-columns:repeat(3,22px);gap:5px;margin-bottom:20px}
+.boot-grid i{height:22px;border-radius:5px;background:var(--line);animation:pulse 1.2s infinite}
+.boot-grid i:nth-child(2n){animation-delay:.2s}.boot-grid i:nth-child(3n){animation-delay:.4s}
+@keyframes pulse{50%{background:var(--turq)}}
+.connbar{position:fixed;left:0;right:0;top:0;z-index:90;background:var(--amber);color:#fff;text-align:center;font-weight:700;font-size:14px;padding:calc(6px + env(safe-area-inset-top)) 10px 6px}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:95;background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;max-width:90vw;box-shadow:var(--shadow);text-align:center;transition:opacity .25s}
+.toast.err{background:var(--red-d)}
+
+/* Startseite */
+.hero{text-align:center;padding:10px 0 2px}
+.hero .big-grid{display:inline-grid;grid-template-columns:repeat(3,34px);gap:6px;margin:16px 0 6px}
+.hero .big-grid i{height:34px;border-radius:8px;background:#fff;border:2px solid var(--line)}
+.hero .big-grid i.g{background:var(--gold);border-color:var(--gold-d)}.hero .big-grid i.n{background:var(--green);border-color:var(--green-d)}
+.tabs{display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px;margin-bottom:6px}
+.tabs button{flex:1;border:0;background:transparent;padding:10px;border-radius:9px;font-weight:700;color:var(--muted);cursor:pointer}
+.tabs button.on{background:#fff;color:var(--blue);box-shadow:0 2px 6px rgba(18,49,90,.1)}
+
+/* Lobby */
+.code-box{display:flex;gap:14px;align-items:center}
+.code-big{font-size:40px;font-weight:900;letter-spacing:8px;color:var(--blue);line-height:1}
+.qr{width:132px;height:132px;border-radius:12px;border:2px solid var(--line);background:#fff;padding:4px;flex:none}
+.plist{list-style:none;margin:0;padding:0}
+.plist li{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.plist li:last-child{border-bottom:0}
+.avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;flex:none;position:relative}
+.avatar .dot{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:#22c55e}
+.avatar .dot.off{background:#b6c2d1}
+.pname{font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{display:inline-block;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--blue);margin-left:6px;vertical-align:middle;letter-spacing:.3px}
+.badge.admin{background:linear-gradient(90deg,var(--blue),var(--turq));color:#fff}
+.badge.me{background:#e8fbfc;color:var(--turq-d)}
+.badge.off{background:#eef1f5;color:#8a97a8}
+.kick{border:0;background:#fff0f0;color:var(--red-d);width:32px;height:32px;border-radius:50%;font-weight:800;cursor:pointer;flex:none}
+.cc-list{list-style:none;margin:8px 0 0;padding:0}
+.cc-list li{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--soft);margin-bottom:6px;font-size:14px}
+.cc-list li span{flex:1}
+
+/* Spiel */
+.status{display:flex;align-items:center;justify-content:space-between;margin:12px 0 0;font-size:14px;color:var(--navy-2);font-weight:600}
+.steps{display:flex;gap:4px}
+.steps i{width:22px;height:6px;border-radius:3px;background:var(--line)}
+.steps i.done{background:var(--turq)}.steps i.cur{background:var(--blue)}
+.cat-banner{margin:10px 0;border-radius:var(--radius);padding:16px 16px 14px;background:linear-gradient(135deg,var(--blue),var(--turq));color:#fff;box-shadow:0 8px 22px rgba(30,111,217,.25);text-align:center}
+.cat-banner .lbl{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;opacity:.85;font-weight:700}
+.cat-banner .txt{font-size:25px;font-weight:850;line-height:1.2;margin-top:4px;word-wrap:break-word}
+.cat-banner .by{font-size:12px;opacity:.85;margin-top:6px}
+.cat-banner.wait{background:#fff;color:var(--navy);border:2px dashed var(--line);box-shadow:none}
+.choose-btn{display:block;width:100%;text-align:left;margin:10px 0;border:2px solid var(--line);background:#fff;border-radius:var(--radius);padding:18px;font-size:20px;font-weight:800;color:var(--navy);cursor:pointer;box-shadow:var(--shadow)}
+.choose-btn small{display:block;font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.choose-btn:active{border-color:var(--turq)}
+
+.legend{display:flex;flex-direction:column;gap:4px;margin:8px 0}
+.legend .li{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--navy-2)}
+.legend .li.cur{font-weight:800;color:var(--navy)}
+.kb{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:6px;font-size:12px;font-weight:800;color:#fff;padding:0 5px;flex:none}
+.kb.k0{background:var(--k0)}.kb.k1{background:var(--k1)}.kb.k2{background:var(--k2)}
+
+.todo{margin:8px 0;display:flex;flex-direction:column;gap:6px}
+.todo .t{border-radius:12px;padding:9px 12px;font-size:14px;font-weight:600;background:var(--soft);line-height:1.5}
+.todo .t .kb{vertical-align:1px}
+.todo .t.nach{background:var(--amber-bg);color:#8a5a00;border:2px dashed var(--amber)}
+.todo .t.ok{background:#eafaf0;color:var(--green-d)}
+
+/* Raster */
+.gridwrap{display:grid;grid-template-columns:repeat(3,1fr) 30px;grid-template-rows:repeat(3,auto) 28px;gap:7px;width:min(100%,440px);margin:10px auto 4px;position:relative}
+.cell{position:relative;aspect-ratio:1/1;border-radius:14px;border:2px solid var(--line);background:#fff;padding:6px;display:flex;align-items:center;justify-content:center;text-align:center;cursor:default;box-shadow:0 2px 6px rgba(18,49,90,.06);overflow:hidden;min-width:0;width:100%}
+.cell.tap{cursor:pointer}
+.cell.tap:active{transform:scale(.97)}
+.cell .t{font-weight:750;font-size:16px;line-height:1.15;word-break:break-word;hyphens:auto;-webkit-hyphens:auto}
+.cell .t.s{font-size:13.5px}.cell .t.xs{font-size:11.5px}
+.cell .kb{position:absolute;left:5px;top:5px;min-width:18px;height:18px;font-size:11px;border-radius:5px}
+.cell .lock{position:absolute;right:5px;top:5px;width:15px;height:15px;opacity:.55}
+.cell .late{position:absolute;left:5px;bottom:4px;font-size:10px;font-weight:800;color:#8a5a00;background:var(--amber-bg);border-radius:5px;padding:1px 4px}
+.cell .pts{position:absolute;right:5px;bottom:4px;font-size:11px;font-weight:900;background:rgba(255,255,255,.75);border-radius:6px;padding:1px 5px}
+.cell .dup{position:absolute;right:5px;bottom:4px;font-size:10px;font-weight:800;background:rgba(255,255,255,.8);border-radius:5px;padding:1px 4px;color:var(--red-d)}
+.cell.empty{background:#fbfdff;border-style:dashed}
+.cell.empty .plus{font-size:28px;color:#b8cde4;font-weight:300}
+.cell.nach{border-color:var(--amber);background:var(--amber-bg)}
+.cell.nach .plus{color:var(--amber)}
+.cell.editable{border-color:#9fd6ff}
+.cell.c-gold{background:var(--gold);border-color:var(--gold-d)}
+.cell.c-green{background:var(--green);border-color:var(--green-d);color:#fff}
+.cell.c-green .lock{filter:invert(1)}
+.cell.c-red{background:var(--red);border-color:var(--red-d);color:#fff}
+.cell.c-red .lock{filter:invert(1)}
+.cell.c-white{background:#fff}
+.cell.c-empty{background:#f4f6f9;border-style:dashed}
+.cell.sel{outline:4px solid var(--blue);outline-offset:2px}
+.cell.c-white.tap{border-color:var(--blue);border-style:solid}
+.edge{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#b5c6da}
+.edge.hit{color:#fff}
+.edge.hit span{background:var(--turq);border-radius:999px;padding:3px 7px;box-shadow:0 2px 6px rgba(20,184,196,.4)}
+.bline{pointer-events:none;z-index:3;margin:-4px;border:4px solid var(--blue);border-radius:18px;box-shadow:0 0 0 2px #fff, 0 4px 14px rgba(30,111,217,.35)}
+.bline.c{border-color:var(--turq-d)}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.pchip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:13px;font-weight:600}
+.pchip.done{background:#eafaf0;border-color:#bfe9cf;color:var(--green-d)}
+.pchip.off{opacity:.55}
+.pchip .x{border:0;background:#fff0f0;color:var(--red-d);border-radius:50%;width:20px;height:20px;font-weight:800;font-size:12px;cursor:pointer;padding:0;line-height:20px}
+.adminbar{background:#f6fbff;border:2px dashed #b9dcff}
+.adminbar h3{color:var(--blue)}
+
+/* Auswertung */
+.req{background:#fff7e6;border:2px solid var(--amber);border-radius:var(--radius);padding:12px;margin:10px 0}
+.req p{margin:0 0 8px}
+.catsec{margin:14px 0}
+.cathead{display:flex;gap:8px;align-items:flex-start;font-weight:800;margin-bottom:8px}
+.grp{border-radius:12px;padding:8px;margin:6px 0;border:2px solid var(--line);background:#fff}
+.grp.gold{background:#fff6d6;border-color:var(--gold)}
+.grp.green{background:#e6f8ec;border-color:var(--green)}
+.grp.red{background:#ffecec;border-color:var(--red)}
+.grp .gtag{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px;color:var(--navy-2)}
+.ent{display:flex;align-items:center;gap:8px;padding:5px 4px;border-radius:8px;font-size:15px}
+.ent b{font-weight:750}
+.ent .who{color:var(--muted);font-size:13px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ent.mine{background:rgba(30,111,217,.08)}
+.ent .lk{flex:none}
+.links{margin-top:6px;font-size:13px;color:var(--navy-2)}
+.links .l{display:flex;align-items:center;gap:6px;padding:4px 0}
+.hintbox{background:#e8fbfc;border-radius:12px;padding:10px 12px;font-size:14px;color:#0c6b73;font-weight:600;margin:8px 0}
+
+/* Ergebnisse */
+.score-line{display:flex;justify-content:center;gap:16px;font-weight:700;margin:6px 0 2px}
+.score-line b{font-size:22px;color:var(--blue)}
+table.sc{width:100%;border-collapse:collapse;font-size:15px}
+table.sc th{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);text-align:right;padding:6px 4px;font-weight:700}
+table.sc th:nth-child(2){text-align:left}
+table.sc td{padding:10px 4px;border-top:1px solid var(--line);text-align:right}
+table.sc td:nth-child(2){text-align:left;font-weight:700}
+table.sc tr.sel td{background:#eef7ff}
+table.sc tr{cursor:pointer}
+table.sc td.rk{width:34px;text-align:center;font-weight:900;color:var(--blue)}
+.rank-list{list-style:none;padding:0;margin:0}
+.rank-list li{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;margin:8px 0;background:#fff;border:2px solid var(--line)}
+.rank-list li.win{background:linear-gradient(135deg,#fff6d6,#fff);border-color:var(--gold);box-shadow:0 6px 18px rgba(255,207,61,.35)}
+.rank-list .pl{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;background:var(--soft);color:var(--blue);flex:none;font-size:17px}
+.rank-list li.win .pl{background:var(--gold);color:var(--navy)}
+.rank-list .nm{flex:1;font-weight:800;min-width:0}
+.rank-list .nm small{display:block;font-weight:600;color:var(--muted);font-size:12px}
+.rank-list .tot{font-size:24px;font-weight:900;color:var(--blue)}
+.winner-title{font-size:26px;font-weight:900;text-align:center;margin:8px 0}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+/* Eingabe-Dialog (oben verankert, damit die Handy-Tastatur nichts verdeckt) */
+.modal{position:fixed;inset:0;z-index:80;background:rgba(18,49,90,.45);display:flex;align-items:flex-start;justify-content:center;padding:calc(14px + env(safe-area-inset-top)) 12px 12px}
+.modal-card{width:100%;max-width:520px;background:#fff;border-radius:18px;padding:16px;box-shadow:0 18px 40px rgba(18,49,90,.3);position:relative;animation:pop .15s ease-out}
+@keyframes pop{from{transform:translateY(-10px);opacity:0}}
+.modal-x{position:absolute;right:10px;top:10px;border:0;background:var(--soft);width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;color:var(--navy-2)}
+.kchoice{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.kchoice button{display:flex;gap:8px;align-items:center;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px;font-size:14px;font-weight:700;cursor:pointer}
+.kchoice button.on{border-color:var(--blue);background:#eef6ff}
+.kchoice button .rem{margin-left:auto;font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
+.kchoice button.nach .rem{color:#8a5a00}
+
+/* Regeln */
+.rules{position:fixed;inset:0;z-index:85;background:rgba(18,49,90,.45);display:flex;align-items:flex-start;justify-content:center;padding:calc(14px + env(safe-area-inset-top)) 12px 12px;overflow-y:auto}
+.rules .modal-card{max-height:none}
+.rules details{border-bottom:1px solid var(--line);padding:10px 0}
+.rules summary{font-weight:800;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+.rules summary::after{content:"＋";color:var(--turq)}
+.rules details[open] summary::after{content:"－"}
+.rules ul{margin:8px 0 0;padding-left:20px;line-height:1.5}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;border:1px solid rgba(0,0,0,.15)}
+
+@media (min-width:700px){
+  .cell .t{font-size:18px}.cell .t.s{font-size:15px}.cell .t.xs{font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<div id="boot" class="overlay">
+  <div class="boot-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <h2 id="bootTitle" style="opacity:0;transition:opacity .3s">Server wird gestartet …</h2>
+  <p class="muted" id="bootSub">Einen Moment bitte.</p>
+</div>
+<div id="connbar" class="connbar hidden">Verbindung wird wiederhergestellt …</div>
+
+<header class="top">
+  <div class="top-in">
+    <div class="logo"><span class="logo-mark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Radlers Dito</div>
+    <div class="sp"></div>
+    <span id="topCode" class="chip-code hidden"></span>
+    <button class="icon-btn" data-act="rules" aria-label="Spielregeln">?</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- Startseite -->
+  <section id="scr-home" class="hidden">
+    <div class="hero">
+      <div class="big-grid"><i class="g"></i><i></i><i class="n"></i><i></i><i class="g"></i><i></i><i class="n"></i><i></i><i class="g"></i></div>
+      <h1>Denk wie die anderen!</h1>
+      <p class="muted">Schreib Begriffe, die genau <b>ein</b> anderer Mitspieler auch hat.</p>
+    </div>
+    <div class="card">
+      <div class="tabs"><button id="tabJoin" class="on" data-act="tab" data-tab="join">Beitreten</button><button id="tabCreate" data-act="tab" data-tab="create">Spiel erstellen</button></div>
+      <form id="formJoin" autocomplete="off">
+        <label for="joinCode">Raum-Code</label>
+        <input id="joinCode" class="inp code" maxlength="4" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ABCD">
+        <label for="joinName">Dein Name</label>
+        <input id="joinName" class="inp" maxlength="20" autocorrect="off" spellcheck="false" placeholder="z. B. Anna">
+        <button class="btn primary block mt" type="submit">Mitspielen</button>
+      </form>
+      <form id="formCreate" class="hidden" autocomplete="off">
+        <label for="createName">Dein Name</label>
+        <input id="createName" class="inp" maxlength="20" autocorrect="off" spellcheck="false" placeholder="z. B. Max">
+        <label for="createPin">Spielleiter-PIN</label>
+        <input id="createPin" class="inp" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN">
+        <button class="btn primary block mt" type="submit">Neues Spiel erstellen</button>
+        <p class="muted small center">Nur wer die Spielleiter-PIN kennt, kann Spiele anlegen.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Lobby -->
+  <section id="scr-lobby" class="hidden">
+    <div class="card">
+      <div class="code-box">
+        <img id="qrImg" class="qr" alt="QR-Code zum Beitreten">
+        <div class="grow">
+          <div class="muted small">Raum-Code</div>
+          <div class="code-big" id="lobbyCode"></div>
+          <p class="small muted">QR-Code scannen oder Code eingeben.</p>
+          <button class="btn secondary sm" data-act="share">Link teilen</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2 id="lobbyCount">Spieler</h2>
+      <ul class="plist" id="lobbyPlayers"></ul>
+      <div id="lobbyWaitingBox" class="hidden mt">
+        <h3>Warteliste</h3>
+        <ul class="plist" id="lobbyWaiting"></ul>
+      </div>
+    </div>
+    <div id="lobbyAdmin" class="card adminbar hidden">
+      <h3>Eigene Karten</h3>
+      <p class="small muted">Werden nur in dieser Sitzung in den Stapel gemischt. <span id="deckInfo"></span></p>
+      <form id="formCard" autocomplete="off">
+        <input id="cardA" class="inp" maxlength="80" placeholder="Kategorie 1, z. B. Dinge im Büro">
+        <input id="cardB" class="inp mt" maxlength="80" placeholder="Kategorie 2, z. B. Etwas Flauschiges">
+        <button class="btn secondary block mt" type="submit">＋ Karte hinzufügen</button>
+      </form>
+      <ul class="cc-list" id="customList"></ul>
+    </div>
+    <div id="lobbyCustomInfo" class="card hidden"></div>
+    <div id="lobbyStart"></div>
+    <div class="center"><button class="linkbtn" data-act="leave">Raum verlassen</button></div>
+  </section>
+
+  <!-- Warteliste während laufendem Spiel -->
+  <section id="scr-waiting" class="hidden">
+    <div class="card center">
+      <div class="spinner" style="margin:10px auto 14px"></div>
+      <h2>Spiel läuft gerade</h2>
+      <p>Du stehst auf der <b>Warteliste</b> und spielst beim nächsten Spiel mit.</p>
+      <p class="muted small" id="waitingInfo"></p>
+    </div>
+    <div class="card"><h3>Im Spiel</h3><div class="chips" id="waitingPlayers"></div></div>
+    <div class="center"><button class="linkbtn" data-act="leave">Raum verlassen</button></div>
+  </section>
+
+  <!-- Spiel -->
+  <section id="scr-game" class="hidden">
+    <div class="status"><span id="gStatus"></span><span class="steps" id="gSteps"></span></div>
+    <div id="gReq"></div>
+    <div id="gBanner"></div>
+    <div id="gChoose"></div>
+    <div id="gLegend" class="legend"></div>
+    <div id="gTodo" class="todo"></div>
+    <div id="gGrid"></div>
+    <div id="gReview"></div>
+    <div class="card">
+      <h3 id="gProgTitle">Mitspieler</h3>
+      <div class="chips" id="gProgress"></div>
+    </div>
+    <div id="gAdmin"></div>
+    <div class="center"><button class="linkbtn" data-act="leave">Spiel verlassen</button></div>
+  </section>
+
+  <!-- Zwischenwertung -->
+  <section id="scr-result" class="hidden">
+    <h1 class="center" id="rTitle" style="font-size:24px">Zwischenwertung</h1>
+    <div id="rCats" class="legend"></div>
+    <div class="card">
+      <h3 class="center" id="rWho"></h3>
+      <div id="rGrid"></div>
+      <div class="score-line" id="rScore"></div>
+    </div>
+    <div class="card">
+      <h3>Punkte</h3>
+      <p class="small muted">Tippe auf einen Namen, um sein Raster zu sehen.</p>
+      <table class="sc" id="rTable"></table>
+    </div>
+    <div id="rAdmin"></div>
+    <div class="center"><button class="linkbtn" data-act="leave">Spiel verlassen</button></div>
+  </section>
+
+  <!-- Endwertung -->
+  <section id="scr-final" class="hidden">
+    <div class="winner-title" id="fTitle"></div>
+    <p class="center muted" id="fSub"></p>
+    <ul class="rank-list" id="fList"></ul>
+    <div id="fAdmin"></div>
+    <div class="center"><button class="linkbtn" data-act="leave">Raum verlassen</button></div>
+  </section>
+</main>
+
+<!-- Eingabe -->
+<div id="sheet" class="modal hidden">
+  <div class="modal-card">
+    <button class="modal-x" data-act="sheetClose" aria-label="Schließen">×</button>
+    <h3 id="sheetTitle">Begriff eintragen</h3>
+    <div id="sheetCats" class="kchoice"></div>
+    <form id="formTerm" autocomplete="off">
+      <input id="termInput" class="inp" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done" placeholder="Dein Begriff">
+      <div class="row mt">
+        <button type="button" id="termDel" class="btn danger hidden">Löschen</button>
+        <button type="submit" id="termOk" class="btn primary grow">Eintragen</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Regeln -->
+<div id="rules" class="rules hidden">
+  <div class="modal-card">
+    <button class="modal-x" data-act="rulesClose" aria-label="Schließen">×</button>
+    <h2>Kurzanleitung</h2>
+    <details open><summary>Ziel</summary>
+      <ul><li>Denk so wie die anderen – am besten wie <b>genau einer</b> von ihnen.</li>
+      <li>Ein Spiel hat 3 Raster, jedes Raster 3 Karten, pro Karte schreibst du 3 Begriffe.</li></ul></details>
+    <details><summary>Ablauf einer Karte</summary>
+      <ul><li>Reihum zieht jemand eine Karte mit 2 Kategorien und wählt eine für alle.</li>
+      <li>Tippe ein freies Feld an und trag einen passenden Begriff ein – 3 pro Karte, Felder frei wählbar.</li>
+      <li>Haben alle 3 Begriffe, geht's automatisch zur nächsten Karte. Kein Timer.</li></ul></details>
+    <details><summary>Sperren &amp; Nachtragen</summary>
+      <ul><li>Beim Kartenwechsel werden alle ausgefüllten Felder gesperrt 🔒.</li>
+      <li>Fehlen dir Begriffe zu einer früheren Karte, kannst du sie bis zur Auswertung in freie Felder <b>nachtragen</b> (orange markiert).</li></ul></details>
+    <details><summary>Auswertung</summary>
+      <ul><li>Verglichen wird nur innerhalb derselben Kategorie.</li>
+      <li><span class="sw" style="background:var(--gold)"></span> <b>Gold</b>: genau 2 Spieler haben den Begriff → 2 Punkte</li>
+      <li><span class="sw" style="background:var(--green)"></span> <b>Grün</b>: 3 oder mehr → 1 Punkt</li>
+      <li><span class="sw" style="background:var(--red)"></span> <b>Rot</b>: niemand sonst → 0 Punkte</li>
+      <li>Gleiche Wörter werden automatisch erkannt. Ähnliche (z. B. „Schiff“ ↔ „Piratenschiff“) kannst du verknüpfen: weißes Feld antippen, Begriff aus der Liste wählen – der andere muss bestätigen.</li>
+      <li>Doppelte eigene Begriffe zählen nur einmal.</li>
+      <li>Der Spielleiter beendet die Auswertung, dann werden weiße Felder rot.</li></ul></details>
+    <details><summary>Linienbonus</summary>
+      <ul><li>Eine waagrechte oder senkrechte Linie aus 3 goldenen/grünen Feldern bringt Extrapunkte (keine Diagonalen).</li>
+      <li>Spalten: links 1, Mitte 2, rechts 3 Punkte.</li>
+      <li>Zeilen: oben 3, Mitte 2, unten 1 Punkt.</li></ul></details>
+    <button class="btn primary block mt" data-act="rulesClose">Alles klar!</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<div id="confetti" class="confetti"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---------------- Hilfsfunktionen ----------------
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const show = (el, on) => el.classList.toggle('hidden', !on);
+  const vibrate = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+  const LOCK = '<svg class="lock" viewBox="0 0 24 24" aria-label="gesperrt"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z"/></svg>';
+  const COLORS = ['#1e6fd9', '#14b8c4', '#7c5cd6', '#f08a24', '#e0457b', '#2b9348', '#0077b6', '#9c6644', '#5f6caf', '#d1495b', '#00a6a6', '#8f2d56', '#3a86ff', '#6a994e', '#c77dff'];
+  const colorFor = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return COLORS[h % COLORS.length]; };
+  const initials = (n) => Array.from(String(n).trim()).slice(0, 2).join('').toUpperCase();
+  const lenClass = (t) => { const l = Array.from(t || '').length; return l > 22 ? 'xs' : l > 12 ? 's' : ''; };
+  const ROW_PTS = [3, 2, 1], COL_PTS = [1, 2, 3];
+  const COLOR_NAME = { gold: 'Gold · 2 Punkte', green: 'Grün · 1 Punkt', white: 'Noch offen', red: 'Rot · 0 Punkte' };
+
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+  };
+  function getClientKey() {
+    let k = store.get('dito.clientKey');
+    if (!k || !/^[A-Za-z0-9_-]{8,64}$/.test(k)) {
+      const a = new Uint8Array(16);
+      (window.crypto || window.msCrypto).getRandomValues(a);
+      k = Array.from(a, (b) => b.toString(16).padStart(2, '0')).join('');
+      store.set('dito.clientKey', k);
+    }
+    return k;
+  }
+  const clientKey = getClientKey();
+  const getSession = () => { try { return JSON.parse(store.get('dito.session') || 'null'); } catch (e) { return null; } };
+  const setSession = (s) => store.set('dito.session', JSON.stringify(s));
+  const clearSession = () => store.del('dito.session');
+
+  let toastTimer = null;
+  function toast(msg, err) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.toggle('err', !!err);
+    show(t, true);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => show(t, false), err ? 3800 : 2600);
+  }
+
+  // ---------------- Verbindung ----------------
+  const socket = io({ reconnectionDelay: 800, reconnectionDelayMax: 4000, timeout: 20000 });
+  let S = null;          // letzter Spielstand vom Server
+  let prev = null;       // vorheriger Stand (für Hinweise bei Änderungen)
+  let everConnected = false;
+  const ui = { tab: 'join', sel: null, sheet: null, view: null };
+
+  const urlCode = (new URLSearchParams(location.search).get('raum') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+
+  // Ladeanzeige (Kaltstart des kostenlosen Servers)
+  const bootTimer = setTimeout(() => { $('bootTitle').style.opacity = 1; }, 700);
+  setTimeout(() => { $('bootSub').textContent = 'Der kostenlose Server schläft nach längerer Pause ein und wacht gerade auf. Das kann bis zu einer Minute dauern – bitte nicht schließen.'; }, 5000);
+
+  function emit(ev, data) {
+    return new Promise((resolve) => {
+      if (!socket.connected) {
+        toast('Verbinde …');
+        wake();
+        let done = false;
+        const onC = () => { if (done) return; done = true; clearTimeout(t); setTimeout(() => emit(ev, data).then(resolve), 300); };
+        const t = setTimeout(() => { done = true; socket.off('connect', onC); toast('Keine Verbindung zum Server – bitte gleich nochmal.', true); resolve({ error: 'offline' }); }, 15000);
+        socket.once('connect', onC);
+        return;
+      }
+      socket.timeout(10000).emit(ev, data || {}, (err, res) => {
+        if (err) { toast('Server antwortet nicht – bitte nochmal versuchen.', true); return resolve({ error: 'timeout' }); }
+        if (res && res.error) toast(res.error, true);
+        resolve(res || {});
+      });
+    });
+  }
+
+  let disconnTimer = null;
+  socket.on('connect', async () => {
+    clearTimeout(bootTimer);
+    clearTimeout(disconnTimer);
+    show($('boot'), false);
+    show($('connbar'), false);
+    const sess = getSession();
+    if (sess && sess.code && (!urlCode || urlCode === sess.code)) {
+      const res = await new Promise((r) => socket.timeout(10000).emit('resume', { code: sess.code, clientKey }, (e, x) => r(e ? { error: 'timeout' } : x)));
+      if (res && res.ok) return;
+      if (res && res.error === 'gone') { clearSession(); S = null; if (everConnected) toast('Der Raum existiert nicht mehr.', true); }
+    }
+    everConnected = true;
+    if (!S) render();
+  });
+  socket.on('disconnect', () => {
+    clearTimeout(disconnTimer);
+    disconnTimer = setTimeout(() => { if (!socket.connected) show($('connbar'), true); }, 1200);
+  });
+  socket.on('state', (st) => {
+    everConnected = true;
+    prev = S;
+    S = st;
+    setSession({ code: st.code, name: st.me.name });
+    if (history.replaceState && location.search) history.replaceState(null, '', location.pathname);
+    notifyChanges();
+    render();
+  });
+  socket.on('kicked', () => { clearSession(); S = null; render(); toast('Du wurdest vom Spielleiter aus dem Raum entfernt.', true); });
+  socket.on('roomClosed', (d) => { clearSession(); S = null; render(); toast((d && d.reason) || 'Der Raum wurde geschlossen.', true); });
+  socket.on('replaced', () => { S = null; render(); toast('Du bist jetzt auf einem anderen Gerät/Tab in diesem Raum aktiv.', true); });
+
+  // Handy gesperrt, App-Wechsel, WLAN↔Mobilfunk: sofort neu verbinden
+  const wake = () => { if (!socket.connected) socket.connect(); };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
+  window.addEventListener('online', wake);
+  window.addEventListener('pageshow', wake);
+  window.addEventListener('focus', wake);
+
+  function notifyChanges() {
+    if (!prev || !S || !S.game) return;
+    const p = prev.game, g = S.game;
+    if (!p) return;
+    if (S.phase === 'writing' && (prev.phase !== 'writing' || p.card !== g.card || p.grid !== g.grid)) {
+      vibrate([40, 40, 40]);
+      toast(`Neue Kategorie: ${g.cats[g.card] ? g.cats[g.card].text : ''}`);
+    }
+    if (S.phase === 'choosing' && prev.phase !== 'choosing' && g.drawerId === S.me.id) { vibrate([60, 50, 60]); toast('Du bist dran: Wähle eine Kategorie!'); }
+    if (S.phase === 'review' && prev.phase !== 'review') { vibrate(80); toast('Raster voll – Auswertung!'); ui.sel = null; }
+    if (S.review && prev.review && S.review.reqIn.length > prev.review.reqIn.length) vibrate([30, 30, 30]);
+    if (S.phase === 'roundResult' && prev.phase !== 'roundResult') ui.view = null;
+  }
+
+  // ---------------- Rendering ----------------
+  const screens = ['home', 'lobby', 'waiting', 'game', 'result', 'final'];
+  function showScreen(name) { screens.forEach((s) => show($('scr-' + s), s === name)); }
+
+  function render() {
+    const inRoom = !!S;
+    show($('topCode'), inRoom);
+    if (inRoom) $('topCode').textContent = S.code;
+    if (!inRoom) { closeSheet(); renderHome(); showScreen('home'); return; }
+    if (S.phase === 'lobby') { renderLobby(); showScreen('lobby'); closeSheet(); return; }
+    if (S.me.status !== 'active' || !S.game) { renderWaiting(); showScreen('waiting'); closeSheet(); return; }
+    if (S.phase === 'choosing' || S.phase === 'writing' || S.phase === 'review') { renderGame(); showScreen('game'); return; }
+    closeSheet();
+    if (S.phase === 'roundResult') { renderResult(); showScreen('result'); return; }
+    if (S.phase === 'final') { renderFinal(); showScreen('final'); }
+  }
+
+  // ----- Start -----
+  let homeInit = false;
+  function renderHome() {
+    if (homeInit) return;
+    homeInit = true;
+    const sess = getSession();
+    if (urlCode) $('joinCode').value = urlCode;
+    if (sess && sess.name) { $('joinName').value = sess.name; $('createName').value = sess.name; }
+    setTab(ui.tab);
+  }
+  function setTab(t) {
+    ui.tab = t;
+    $('tabJoin').classList.toggle('on', t === 'join');
+    $('tabCreate').classList.toggle('on', t === 'create');
+    show($('formJoin'), t === 'join');
+    show($('formCreate'), t === 'create');
+  }
+  $('formJoin').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const code = $('joinCode').value.toUpperCase().replace(/[^A-Z]/g, '');
+    const name = $('joinName').value.trim();
+    if (code.length !== 4) return toast('Der Raum-Code hat 4 Buchstaben.', true);
+    if (!name) return toast('Bitte gib deinen Namen ein.', true);
+    const res = await emit('joinRoom', { code, name, clientKey });
+    if (res.ok) setSession({ code: res.code, name });
+  });
+  $('formCreate').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = $('createName').value.trim();
+    if (!name) return toast('Bitte gib deinen Namen ein.', true);
+    const res = await emit('createRoom', { name, pin: $('createPin').value, clientKey });
+    if (res.ok) { setSession({ code: res.code, name }); $('createPin').value = ''; }
+  });
+  $('joinCode').addEventListener('input', (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); });
+
+  // ----- Lobby -----
+  function playerRow(p, opts) {
+    const me = p.id === S.me.id;
+    let badges = '';
+    if (p.isAdmin) badges += '<span class="badge admin">Spielleiter</span>';
+    if (me) badges += '<span class="badge me">Du</span>';
+    if (!p.connected) badges += '<span class="badge off">offline</span>';
+    const kick = opts && opts.kick && !me ? `<button class="kick" data-act="kick" data-id="${esc(p.id)}" aria-label="${esc(p.name)} entfernen">✕</button>` : '';
+    return `<li><div class="avatar" style="background:${colorFor(p.name)}">${esc(initials(p.name))}<span class="dot ${p.connected ? '' : 'off'}"></span></div><div class="pname">${esc(p.name)}${badges}</div>${kick}</li>`;
+  }
+
+  let qrFor = null;
+  function renderLobby() {
+    const isAdmin = S.me.isAdmin;
+    $('lobbyCode').textContent = S.code;
+    if (qrFor !== S.code) { $('qrImg').src = `/qr/${S.code}.svg`; qrFor = S.code; }
+    const active = S.players.filter((p) => p.status === 'active');
+    const waiting = S.players.filter((p) => p.status !== 'active');
+    $('lobbyCount').textContent = `Spieler (${active.length}/${S.limits.max})`;
+    $('lobbyPlayers').innerHTML = active.map((p) => playerRow(p, { kick: isAdmin })).join('');
+    show($('lobbyWaitingBox'), waiting.length > 0);
+    $('lobbyWaiting').innerHTML = waiting.map((p) => playerRow(p, { kick: isAdmin })).join('');
+
+    show($('lobbyAdmin'), isAdmin);
+    $('deckInfo').textContent = `Stapel: ${S.deck.file} Standardkarten + ${S.deck.custom} eigene.`;
+    $('customList').innerHTML = S.customCards.map((c) => `<li><span><b>${esc(c.kategorien[0])}</b> / <b>${esc(c.kategorien[1])}</b></span>${isAdmin ? `<button class="kick" data-act="removeCard" data-id="${esc(c.id)}" aria-label="Karte löschen">✕</button>` : ''}</li>`).join('');
+    show($('lobbyCustomInfo'), !isAdmin && S.deck.custom > 0);
+    $('lobbyCustomInfo').innerHTML = `<p class="small muted center">Im Stapel: ${S.deck.file} Standardkarten + ${S.deck.custom} eigene Karten.</p>`;
+
+    const ready = active.filter((p) => p.connected).length;
+    if (isAdmin) {
+      const can = ready >= S.limits.min && ready <= S.limits.max;
+      $('lobbyStart').innerHTML = `<button class="btn primary block" data-act="start" ${can ? '' : 'disabled'}>Spiel starten</button>
+        <p class="center small muted">${can ? `${ready} Spieler sind bereit.` : `Noch ${Math.max(0, S.limits.min - ready)} Spieler fehlen (mind. ${S.limits.min}).`}</p>`;
+    } else {
+      const admin = S.players.find((p) => p.isAdmin);
+      $('lobbyStart').innerHTML = `<div class="card center"><p><b>Warte auf ${esc(admin ? admin.name : 'den Spielleiter')}</b>, der das Spiel startet …</p><p class="small muted">${ready} Spieler bereit · mind. ${S.limits.min}</p></div>`;
+    }
+  }
+  $('formCard').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const a = $('cardA').value.trim(), b = $('cardB').value.trim();
+    if (!a || !b) return toast('Bitte beide Kategorien ausfüllen.', true);
+    const res = await emit('addCard', { a, b });
+    if (res.ok) { $('cardA').value = ''; $('cardB').value = ''; toast('Karte hinzugefügt ✓'); }
+  });
+
+  // ----- Warteliste -----
+  function renderWaiting() {
+    const inGame = S.players.filter((p) => p.inGame);
+    $('waitingPlayers').innerHTML = inGame.map((p) => `<span class="pchip">${esc(p.name)}</span>`).join('');
+    $('waitingInfo').textContent = S.game ? `Raster ${S.game.grid + 1} von ${S.game.gridsTotal}` : '';
+  }
+
+  // ----- Raster -----
+  function gridHTML(cells, o) {
+    o = o || {};
+    let h = '<div class="gridwrap">';
+    cells.forEach((c, i) => {
+      const r = Math.floor(i / 3), col = i % 3;
+      const cls = ['cell'];
+      const color = c.color;
+      if (color) cls.push('c-' + color);
+      if (!c.v && !color) cls.push('empty');
+      if (o.tap && o.tap(c, i)) cls.push('tap');
+      if (o.editable && o.editable(c, i)) cls.push('editable');
+      if (o.nach && !c.v) cls.push('nach');
+      if (o.sel === i) cls.push('sel');
+      let inner = '';
+      if (c.k !== null && c.k !== undefined) inner += `<span class="kb k${c.k}" title="Karte ${c.k + 1}">${c.k + 1}</span>`;
+      if (c.locked && o.showLock) inner += LOCK;
+      if (c.late) inner += '<span class="late" title="nachgetragen">nachg.</span>';
+      if (c.v) inner += `<span class="t ${lenClass(c.v)}">${esc(c.v)}</span>`;
+      else if (o.plus) inner += '<span class="plus">+</span>';
+      if (c.dup) inner += '<span class="dup">doppelt</span>';
+      else if (o.pts && c.v) inner += `<span class="pts">+${c.pts || 0}</span>`;
+      const label = c.v ? `Feld ${i + 1}: ${c.v}` : `Feld ${i + 1}: leer`;
+      h += `<button type="button" class="${cls.join(' ')}" style="grid-row:${r + 1};grid-column:${col + 1}" data-act="cell" data-i="${i}" aria-label="${esc(label)}">${inner}</button>`;
+    });
+    const lines = o.lines || [];
+    const hitR = (r) => lines.find((l) => l.t === 'r' && l.i === r);
+    const hitC = (c) => lines.find((l) => l.t === 'c' && l.i === c);
+    for (let r = 0; r < 3; r++) {
+      const hit = hitR(r);
+      h += `<div class="edge ${hit ? 'hit' : ''}" style="grid-row:${r + 1};grid-column:4"><span>${hit ? '+' : ''}${ROW_PTS[r]}</span></div>`;
+      if (hit) h += `<div class="bline r" style="grid-row:${r + 1};grid-column:1 / 4"></div>`;
+    }
+    for (let c = 0; c < 3; c++) {
+      const hit = hitC(c);
+      h += `<div class="edge ${hit ? 'hit' : ''}" style="grid-row:4;grid-column:${c + 1}"><span>${hit ? '+' : ''}${COL_PTS[c]}</span></div>`;
+      if (hit) h += `<div class="bline c" style="grid-row:1 / 4;grid-column:${c + 1}"></div>`;
+    }
+    h += '</div>';
+    return h;
+  }
+
+  function legendHTML(cats, cur) {
+    return cats.map((c) => `<div class="li ${c.k === cur ? 'cur' : ''}"><span class="kb k${c.k}">${c.k + 1}</span><span>${esc(c.text)}</span></div>`).join('');
+  }
+
+  // Welche Karten haben noch freie Plätze?
+  function openCards() {
+    const g = S.game;
+    const res = [];
+    if (!S.mine) return res;
+    for (let k = 0; k <= g.maxK; k++) {
+      const used = S.mine.filter((c) => c.v && c.k === k).length;
+      if (used < 3) res.push({ k, rem: 3 - used, nach: k < g.card || (S.phase === 'choosing') });
+    }
+    return res;
+  }
+
+  function renderGame() {
+    const g = S.game;
+    const ph = S.phase;
+    const isAdmin = S.me.isAdmin;
+    $('gStatus').textContent = ph === 'review' ? `Raster ${g.grid + 1}/${g.gridsTotal} · Auswertung` : `Raster ${g.grid + 1}/${g.gridsTotal} · Karte ${g.card + 1}/3`;
+    let steps = '';
+    for (let i = 0; i < 3; i++) steps += `<i class="${i < g.grid ? 'done' : i === g.grid ? 'cur' : ''}"></i>`;
+    $('gSteps').innerHTML = steps;
+
+    // Banner / Kategorie
+    let banner = '', choose = '';
+    if (ph === 'choosing') {
+      const amDrawer = g.drawerId === S.me.id;
+      if (g.options && (amDrawer || isAdmin)) {
+        banner = `<div class="cat-banner"><div class="lbl">${amDrawer ? 'Du hast eine Karte gezogen' : `Admin: Karte von ${esc(g.drawerName)}`}</div><div class="txt">Wähle eine Kategorie für alle</div>${!amDrawer ? `<div class="by">${g.drawerOnline ? `${esc(g.drawerName)} ist dran – du kannst notfalls für sie/ihn wählen.` : `${esc(g.drawerName)} ist offline – wähle stellvertretend.`}</div>` : ''}</div>`;
+        choose = g.options.map((t, i) => `<button class="choose-btn" data-act="choose" data-i="${i}"><small>Kategorie ${i === 0 ? 'A' : 'B'}</small>${esc(t)}</button>`).join('');
+      } else {
+        banner = `<div class="cat-banner wait"><div class="lbl" style="color:var(--muted)">Karte ${g.card + 1}</div><div class="txt" style="font-size:20px">${esc(g.drawerName)} zieht eine Karte …</div><div class="by" style="color:var(--muted)">und wählt eine Kategorie</div></div>`;
+      }
+    } else if (ph === 'writing') {
+      const c = g.cats[g.card];
+      banner = `<div class="cat-banner"><div class="lbl">Karte ${g.card + 1} · Kategorie</div><div class="txt">${esc(c ? c.text : '')}</div><div class="by">gewählt von ${esc(c ? c.by : '')}</div></div>`;
+    } else if (ph === 'review') {
+      banner = `<div class="cat-banner"><div class="lbl">Raster ${g.grid + 1}</div><div class="txt">Auswertung</div><div class="by">Gleiche Begriffe sind schon eingefärbt</div></div>`;
+    }
+    $('gBanner').innerHTML = banner;
+    $('gChoose').innerHTML = choose;
+    $('gLegend').innerHTML = legendHTML(g.cats, ph === 'writing' ? g.card : -1);
+
+    // To-do / Nachtragen
+    let todo = '';
+    if (ph === 'writing' || ph === 'choosing') {
+      const open = openCards();
+      const cur = open.find((o) => o.k === g.card && ph === 'writing');
+      const nach = open.filter((o) => o.k < g.card || ph === 'choosing');
+      nach.forEach((o) => { todo += `<div class="t nach">↩ Nachtragen: <span class="kb k${o.k}">${o.k + 1}</span> noch ${o.rem} Begriff${o.rem > 1 ? 'e' : ''} zu „${esc(g.cats[o.k].text)}“</div>`; });
+      if (cur) todo += `<div class="t">✏️ Noch <b>${cur.rem}</b> Begriff${cur.rem > 1 ? 'e' : ''} zur aktuellen Karte – tippe ein freies Feld an.</div>`;
+      else if (ph === 'writing') {
+        const missing = g.progress.filter((p) => (g.card < 2 ? p.counts[g.card] < 3 : p.filled < 9)).map((p) => p.name);
+        todo += `<div class="t ok">✓ Fertig! Warte auf: ${esc(missing.join(', ') || '…')}</div>`;
+      }
+    }
+    $('gTodo').innerHTML = todo;
+
+    // Raster
+    let gridOpts;
+    if (ph === 'review') {
+      gridOpts = {
+        tap: (c) => c.color === 'white' && !c.dup,
+        sel: ui.sel,
+        showLock: false,
+        lines: [],
+      };
+    } else {
+      const open = openCards();
+      const hasNach = open.some((o) => o.k < g.card || ph === 'choosing');
+      gridOpts = {
+        tap: (c) => (c.v ? !c.locked : open.length > 0),
+        editable: (c) => c.v && !c.locked,
+        nach: hasNach,
+        plus: open.length > 0,
+        showLock: true,
+      };
+    }
+    if (ui.sel !== null && ph === 'review' && (!S.mine[ui.sel] || S.mine[ui.sel].color !== 'white' || S.mine[ui.sel].dup)) ui.sel = null;
+    gridOpts.sel = ph === 'review' ? ui.sel : null;
+    $('gGrid').innerHTML = gridHTML(S.mine || [], gridOpts);
+
+    // Auswertung
+    renderReview();
+
+    // Fortschritt
+    if (ph === 'review') {
+      $('gProgTitle').textContent = 'Mitspieler';
+      $('gProgress').innerHTML = g.progress.map((p) => `<span class="pchip ${p.connected ? '' : 'off'}">${esc(p.name)}${isAdmin && p.id !== S.me.id ? ` <button class="x" data-act="kick" data-id="${esc(p.id)}" aria-label="entfernen">✕</button>` : ''}</span>`).join('');
+    } else {
+      $('gProgTitle').textContent = ph === 'writing' ? `Fortschritt Karte ${g.card + 1}` : 'Mitspieler';
+      $('gProgress').innerHTML = g.progress.map((p) => {
+        const done = ph === 'writing' && (g.card < 2 ? p.counts[g.card] >= 3 : p.filled >= 9);
+        const lbl = ph === 'writing' ? (done ? '✓' : (g.card < 2 ? `${p.counts[g.card]}/3` : `${p.filled}/9`)) : '';
+        return `<span class="pchip ${done ? 'done' : ''} ${p.connected ? '' : 'off'}">${esc(p.name)} ${lbl}${p.connected ? '' : ' (offline)'}${isAdmin && p.id !== S.me.id ? ` <button class="x" data-act="kick" data-id="${esc(p.id)}" aria-label="entfernen">✕</button>` : ''}</span>`;
+      }).join('');
+    }
+
+    // Admin
+    let adm = '';
+    if (isAdmin) {
+      if (ph === 'writing') adm = `<div class="card adminbar"><h3>Spielleiter</h3><p class="small muted">Geht automatisch weiter, sobald alle fertig sind. Hängt jemand fest (z. B. Verbindungsprobleme), kannst du manuell weiterschalten.</p><button class="btn secondary block" data-act="advance">${g.card < 2 ? 'Zur nächsten Karte' : 'Auswertung starten'} ⏭</button></div>`;
+      if (ph === 'review') adm = `<div class="card adminbar"><h3>Spielleiter</h3><p class="small muted">Wenn alle fertig verknüpft haben: Auswertung beenden. Alle noch weißen Felder werden dann rot.</p><button class="btn primary block" data-act="endReview">Auswertung beenden</button></div>`;
+    }
+    $('gAdmin').innerHTML = adm;
+
+    // Sheet aktualisieren / schließen falls Feld nicht mehr bearbeitbar
+    if (ui.sheet) refreshSheet();
+  }
+
+  function renderReview() {
+    const ph = S.phase;
+    if (ph !== 'review' || !S.review) { $('gReview').innerHTML = ''; $('gReq').innerHTML = ''; return; }
+    const R = S.review;
+    const me = S.me.id;
+    const selCell = ui.sel !== null ? S.mine[ui.sel] : null;
+    const selK = selCell ? selCell.k : null;
+
+    // eingehende Anfragen oben
+    $('gReq').innerHTML = R.reqIn.map((r) => `<div class="req"><p>🔗 <b>${esc(r.from.name)}</b> möchte „<b>${esc(r.from.text)}</b>“ mit deinem „<b>${esc(r.to.text)}</b>“ verknüpfen <span class="small muted">(Kategorie ${r.from.k + 1})</span>.</p><div class="row"><button class="btn primary sm grow" data-act="respond" data-id="${esc(r.id)}" data-ok="1">Annehmen</button><button class="btn danger sm grow" data-act="respond" data-id="${esc(r.id)}" data-ok="0">Ablehnen</button></div></div>`).join('');
+
+    let h = '';
+    if (selCell) h += `<div class="hintbox">Dein Feld „${esc(selCell.v)}“ ist ausgewählt. Wähle unten in Kategorie <span class="kb k${selK}">${selK + 1}</span> einen gleichbedeutenden Begriff – der andere muss bestätigen.</div>`;
+    else h += `<div class="hintbox">Tippe ein eigenes <b>weißes</b> Feld an und verknüpfe es mit einem gleichbedeutenden Begriff eines Mitspielers.</div>`;
+
+    R.reqOut.forEach((r) => { h += `<div class="req" style="background:#f3f9ff;border-color:#b9dcff"><p>⏳ Warte auf <b>${esc(r.to.name)}</b>: „${esc(r.from.text)}“ ↔ „${esc(r.to.text)}“</p><button class="btn secondary sm" data-act="cancelReq" data-id="${esc(r.id)}">Zurückziehen</button></div>`; });
+
+    const pendingTo = new Set(R.reqOut.map((r) => r.to.id));
+    R.cats.forEach((cat) => {
+      h += `<div class="card catsec"><div class="cathead"><span class="kb k${cat.k}">${cat.k + 1}</span><span>${esc(cat.text)}</span></div>`;
+      cat.groups.forEach((gr) => {
+        const canLinkGroup = selCell && selK === cat.k && !gr.hasMe;
+        h += `<div class="grp ${gr.color}"><div class="gtag">${gr.n > 1 ? `${gr.n} Spieler · ` : ''}${COLOR_NAME[gr.color] || ''}</div>`;
+        gr.entries.forEach((e) => {
+          const mine = e.pid === me;
+          let btn = '';
+          if (canLinkGroup && !mine) btn = pendingTo.has(e.id) ? '<span class="small muted lk">angefragt</span>' : `<button class="btn primary sm lk" data-act="link" data-id="${esc(e.id)}">🔗 Verknüpfen</button>`;
+          h += `<div class="ent ${mine ? 'mine' : ''}"><b>${esc(e.text)}</b><span class="who">${esc(e.name)}${mine ? ' (du)' : ''}${e.dup ? ' · doppelt' : ''}</span>${btn}</div>`;
+        });
+        h += '</div>';
+      });
+      const links = R.links.filter((l) => l.k === cat.k);
+      if (links.length) {
+        h += '<div class="links"><b>Verknüpfungen:</b>';
+        links.forEach((l) => { h += `<div class="l">🔗 „${esc(l.a.text)}“ (${esc(l.a.name)}) ↔ „${esc(l.b.text)}“ (${esc(l.b.name)}) ${l.canUndo ? `<button class="btn ghost sm" data-act="unlink" data-id="${esc(l.id)}">lösen</button>` : ''}</div>`; });
+        h += '</div>';
+      }
+      h += '</div>';
+    });
+    $('gReview').innerHTML = h;
+  }
+
+  // ----- Eingabe-Dialog -----
+  function openSheet(i) {
+    const c = S.mine[i];
+    const open = openCards();
+    if (c.v) {
+      if (c.locked) return toast('Dieses Feld ist gesperrt 🔒');
+      ui.sheet = { cell: i, edit: true, k: c.k };
+    } else {
+      if (!open.length) return toast(S.phase === 'choosing' ? 'Warte auf die nächste Kategorie …' : 'Du hast zu allen Karten schon 3 Begriffe.');
+      const cur = open.find((o) => o.k === S.game.card && S.phase === 'writing');
+      ui.sheet = { cell: i, edit: false, k: (cur || open[0]).k };
+    }
+    $('termInput').value = c.v || '';
+    $('termInput').maxLength = S.limits.term;
+    refreshSheet();
+    show($('sheet'), true);
+    // Fokus direkt im Tipp-Ereignis, damit die Tastatur auf iOS aufgeht
+    $('termInput').focus();
+  }
+  function refreshSheet() {
+    const sh = ui.sheet;
+    if (!sh || !S || !S.mine) return closeSheet();
+    const c = S.mine[sh.cell];
+    if (sh.edit && (!c.v || c.locked)) { closeSheet(); return; }
+    if (!sh.edit && c.v) { closeSheet(); return; }
+    const g = S.game;
+    $('sheetTitle').textContent = sh.edit ? `Feld ${sh.cell + 1} bearbeiten` : `Feld ${sh.cell + 1}: Begriff eintragen`;
+    show($('termDel'), sh.edit);
+    $('termOk').textContent = sh.edit ? 'Speichern' : 'Eintragen';
+    if (sh.edit) {
+      $('sheetCats').innerHTML = `<button type="button" class="on" disabled><span class="kb k${sh.k}">${sh.k + 1}</span>${esc(g.cats[sh.k] ? g.cats[sh.k].text : '')}</button>`;
+    } else {
+      const open = openCards();
+      if (!open.length) { closeSheet(); return; }
+      if (!open.some((o) => o.k === sh.k)) sh.k = open[0].k;
+      $('sheetCats').innerHTML = (open.length > 1 ? '<div class="small muted">Zu welcher Karte?</div>' : '') + open.map((o) => `<button type="button" class="${o.k === sh.k ? 'on' : ''} ${o.nach ? 'nach' : ''}" data-act="sheetK" data-k="${o.k}"><span class="kb k${o.k}">${o.k + 1}</span><span>${esc(g.cats[o.k].text)}</span><span class="rem">${o.nach ? 'nachtragen · ' : ''}noch ${o.rem}</span></button>`).join('');
+    }
+  }
+  function closeSheet() {
+    ui.sheet = null;
+    show($('sheet'), false);
+    if (document.activeElement === $('termInput')) $('termInput').blur();
+  }
+  $('formTerm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const sh = ui.sheet;
+    if (!sh) return;
+    const text = $('termInput').value.trim();
+    if (!text) return toast('Bitte einen Begriff eingeben.', true);
+    const res = sh.edit ? await emit('edit', { cell: sh.cell, text }) : await emit('place', { cell: sh.cell, k: sh.k, text });
+    if (res.ok) { vibrate(30); closeSheet(); }
+  });
+  $('termDel').addEventListener('click', async () => {
+    const sh = ui.sheet;
+    if (!sh) return;
+    const res = await emit('edit', { cell: sh.cell, text: '' });
+    if (res.ok) { vibrate(20); closeSheet(); }
+  });
+  $('sheet').addEventListener('click', (e) => { if (e.target === $('sheet')) closeSheet(); });
+
+  // ----- Zwischenwertung -----
+  function renderResult() {
+    const R = S.result;
+    const g = S.game;
+    if (!R) return;
+    const last = g.grid >= g.gridsTotal - 1;
+    $('rTitle').textContent = `Zwischenwertung Raster ${g.grid + 1}`;
+    $('rCats').innerHTML = legendHTML(R.cats || g.cats, -1);
+    const viewId = ui.view && R.players.some((p) => p.id === ui.view) ? ui.view : (R.players.some((p) => p.id === S.me.id) ? S.me.id : R.players[0] && R.players[0].id);
+    const P = R.players.find((p) => p.id === viewId);
+    if (P) {
+      $('rWho').textContent = P.id === S.me.id ? 'Dein Raster' : `Raster von ${P.name}`;
+      $('rGrid').innerHTML = gridHTML(P.cells, { lines: P.lines, pts: true });
+      $('rScore').innerHTML = `<span>Felder <b>${P.field}</b></span><span>Linien <b>${P.bonus}</b></span><span>Gesamt <b>${P.total}</b></span>`;
+    }
+    const totals = new Map((S.totals || []).map((t) => [t.id, t]));
+    const rows = R.players.slice().sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'de'));
+    let rank = 0, lastT = null;
+    $('rTable').innerHTML = `<tr><th></th><th>Name</th><th>Felder</th><th>Linien</th><th>Raster</th><th>Gesamt</th></tr>` + rows.map((p, i) => {
+      if (p.total !== lastT) { rank = i + 1; lastT = p.total; }
+      const t = totals.get(p.id);
+      return `<tr class="${p.id === viewId ? 'sel' : ''}" data-act="viewGrid" data-id="${esc(p.id)}"><td class="rk">${rank}.</td><td>${esc(p.name)}${p.id === S.me.id ? ' <span class="badge me">Du</span>' : ''}</td><td>${p.field}</td><td>${p.bonus}</td><td><b>${p.total}</b></td><td><b>${t ? t.total : p.total}</b></td></tr>`;
+    }).join('');
+    if (S.me.isAdmin) $('rAdmin').innerHTML = `<button class="btn primary block" data-act="next">${last ? '🏆 Zur Endwertung' : `Weiter zu Raster ${g.grid + 2}`}</button>`;
+    else $('rAdmin').innerHTML = `<p class="center muted">${last ? 'Gleich kommt die Endwertung …' : 'Der Spielleiter startet gleich das nächste Raster.'}</p>`;
+  }
+
+  // ----- Endwertung -----
+  let confettiFor = null;
+  function renderFinal() {
+    const list = S.ranking || [];
+    const winners = list.filter((t) => t.rank === 1);
+    const iWon = winners.some((w) => w.id === S.me.id);
+    $('fTitle').textContent = winners.length ? (winners.length > 1 ? `👑 Gleichstand: ${winners.map((w) => w.name).join(' & ')}` : `👑 ${winners[0].name} gewinnt!`) : 'Endwertung';
+    $('fSub').textContent = iWon ? 'Glückwunsch – du denkst wie die anderen! 🎉' : 'Endwertung nach 3 Rastern';
+    $('fList').innerHTML = list.map((t) => `<li class="${t.rank === 1 ? 'win' : ''}"><div class="pl">${t.rank === 1 ? '👑' : t.rank + '.'}</div><div class="nm">${esc(t.name)}${t.id === S.me.id ? ' <span class="badge me">Du</span>' : ''}<small>Raster: ${t.perGrid.map((x) => (x == null ? '–' : x)).join(' · ')}</small></div><div class="tot">${t.total}</div></li>`).join('');
+    $('fAdmin').innerHTML = S.me.isAdmin
+      ? '<button class="btn primary block" data-act="newGame">Neues Spiel starten</button><p class="center small muted">Alle bleiben im Raum, Wartende spielen mit.</p>'
+      : '<p class="center muted">Der Spielleiter kann ein neues Spiel starten.</p>';
+    const key = S.code + ':' + S.gameNo;
+    if (confettiFor !== key) { confettiFor = key; confetti(); vibrate([80, 60, 80]); }
+  }
+  function confetti() {
+    const box = $('confetti');
+    box.innerHTML = '';
+    const cols = ['#ffcf3d', '#14b8c4', '#1e6fd9', '#3cc46b', '#7c5cd6'];
+    for (let i = 0; i < 70; i++) {
+      const el = document.createElement('i');
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.background = cols[i % cols.length];
+      el.style.animationDuration = 2.2 + Math.random() * 2 + 's';
+      el.style.animationDelay = Math.random() * 0.8 + 's';
+      box.appendChild(el);
+    }
+    setTimeout(() => { box.innerHTML = ''; }, 5500);
+  }
+
+  // ---------------- Klicks ----------------
+  document.addEventListener('click', async (e) => {
+    const el = e.target.closest('[data-act]');
+    if (!el) return;
+    const act = el.dataset.act;
+    const id = el.dataset.id;
+    switch (act) {
+      case 'tab': setTab(el.dataset.tab); break;
+      case 'rules': show($('rules'), true); break;
+      case 'rulesClose': show($('rules'), false); break;
+      case 'share': {
+        const url = `${location.origin}/?raum=${S.code}`;
+        try {
+          if (navigator.share) await navigator.share({ title: 'Radlers Dito', text: `Spiel mit! Raum-Code ${S.code}`, url });
+          else { await navigator.clipboard.writeText(url); toast('Link kopiert ✓'); }
+        } catch (err) { /* abgebrochen */ }
+        break;
+      }
+      case 'leave':
+        if (!confirm(S && S.me.isAdmin ? 'Raum wirklich verlassen? Ein anderer Spieler wird Spielleiter.' : 'Raum wirklich verlassen?')) return;
+        await emit('leave');
+        clearSession(); S = null; homeInit = false; render();
+        break;
+      case 'kick': {
+        const p = S.players.find((x) => x.id === id);
+        if (p && confirm(`${p.name} aus dem Raum entfernen?`)) emit('kick', { pid: id });
+        break;
+      }
+      case 'removeCard': emit('removeCard', { id }); break;
+      case 'start': emit('startGame'); break;
+      case 'choose': { const r = await emit('chooseCategory', { i: Number(el.dataset.i) }); if (r.ok) vibrate(30); break; }
+      case 'cell': {
+        const i = Number(el.dataset.i);
+        if (!S || !S.mine) return;
+        if (S.phase === 'review') {
+          const c = S.mine[i];
+          if (c.color === 'white' && !c.dup) { ui.sel = ui.sel === i ? null : i; renderGame(); if (ui.sel !== null) { const t = document.querySelectorAll('.catsec')[c.k]; if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
+          else if (c.v) toast(c.dup ? 'Doppelter eigener Begriff – zählt nur einmal.' : c.color === 'gold' || c.color === 'green' ? 'Schon ein Treffer 🎉' : '');
+          return;
+        }
+        if (S.phase === 'writing' || S.phase === 'choosing') openSheet(i);
+        break;
+      }
+      case 'sheetK': ui.sheet.k = Number(el.dataset.k); refreshSheet(); $('termInput').focus(); break;
+      case 'sheetClose': closeSheet(); break;
+      case 'advance': if (confirm(S.game.card < 2 ? 'Jetzt zur nächsten Karte wechseln? Ausgefüllte Felder werden gesperrt.' : 'Jetzt die Auswertung starten? Wer noch nichts nachgetragen hat, kann es dann nicht mehr.')) emit('adminAdvance'); break;
+      case 'endReview': if (confirm('Auswertung beenden? Alle noch weißen Felder werden rot.')) emit('endReview'); break;
+      case 'link': { if (ui.sel === null) return; const r = await emit('linkRequest', { cell: ui.sel, target: id }); if (r.ok) { toast('Anfrage gesendet – warte auf Bestätigung.'); ui.sel = null; renderGame(); } break; }
+      case 'cancelReq': emit('linkCancel', { id }); break;
+      case 'respond': { const r = await emit('linkRespond', { id, accept: el.dataset.ok === '1' }); if (r.ok && el.dataset.ok === '1') vibrate(30); break; }
+      case 'unlink': emit('unlink', { id }); break;
+      case 'viewGrid': ui.view = id; renderResult(); break;
+      case 'next': emit('nextStep'); break;
+      case 'newGame': if (confirm('Neues Spiel starten? Alle gehen zurück in die Lobby.')) emit('newGame'); break;
+    }
+  });
+  $('rules').addEventListener('click', (e) => { if (e.target === $('rules')) show($('rules'), false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeSheet(); show($('rules'), false); } });
+
+  // Erstes Rendern erst, wenn die Verbindung steht (siehe 'connect').
+})();
+</script>
+</body>
+</html>

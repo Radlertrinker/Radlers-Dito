@@ -1,0 +1,18 @@
+{
+  "name": "radlers-dito",
+  "version": "1.0.0",
+  "description": "Radlers Dito – Online-Mehrspieler-Partyspiel: Denk wie die anderen!",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.1"
+  }
+}
