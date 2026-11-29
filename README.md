@@ -88,7 +88,7 @@ Am besten mit mindestens 3 Geräten testen: iPhone (Safari), Google Pixel (Chrom
 - [ ] **Spieler entfernen:** Der Admin tippt ✕ bei einem Spieler, dieser fliegt raus.
 - [ ] **Auto-Abgleich:** „Apfel“, „ apfel “ und „APFEL“ ergeben Gruppen mit der richtigen Farbe: 2 Spieler gold, ab 3 Spielern grün. Nicht erkannte Begriffe bleiben weiß.
 - [ ] **Doppelt:** Derselbe Begriff zweimal in einer Kategorie ergibt einmal „doppelt“ (rot).
-- [ ] **Manuell verknüpfen:** Eigenes weißes Feld antippen und unten „Verknüpfen“ wählen. Der andere sieht die Anfrage, nimmt an, und beide Felder färben sich live. „Lösen“ macht es wieder rückgängig. Eine Ablehnung lässt das Feld weiß.
+- [ ] **Antippen in der Auswertung:** Eigenes Feld 1× tippen = grün, 2× = gold, 3× = wieder weiß. Ändert nur das eigene Feld, alle sehen es live in der Liste („getippt“). Auch automatisch erkannte Felder lassen sich so korrigieren.
 - [ ] **Auswertung beenden:** Nur der Admin kann das. Weiße Felder werden rot, die Punkte erscheinen.
 - [ ] **Linienbonus:** Eine volle Zeile oder Spalte aus gold/grün wird eingerahmt, am Rand steht der Bonus. Werte: oben 3, Mitte 2, unten 1; links 1, Mitte 2, rechts 3. Diagonalen zählen nicht.
 - [ ] **Zwischenwertung:** Feldpunkte + Linien pro Spieler. Ein Antippen eines Namens zeigt dessen Raster.

@@ -28,7 +28,6 @@ const MAX_NAME = 20;
 const MAX_TERM = 40;
 const MAX_CATEGORY = 80;
 const MAX_CUSTOM_CARDS = 50;
-const MAX_OPEN_REQUESTS = 9;
 
 const GRIDS_PER_GAME = 3;
 const CARDS_PER_GRID = 3;
@@ -221,8 +220,7 @@ function startGame(room) {
     drawerSince: 0,
     drawnCard: null,
     cats: Array.from({ length: GRIDS_PER_GAME }, () => []),
-    links: [],
-    requests: [],
+    marks: {},
     results: [],
   };
   beginChoosing(room);
@@ -313,8 +311,7 @@ function advance(room) {
     beginChoosing(room);
   } else {
     room.phase = 'review';
-    g.links = [];
-    g.requests = [];
+    g.marks = {};
   }
 }
 
@@ -324,7 +321,7 @@ function advance(room) {
 /**
  * Bildet die Gruppen gleichbedeutender Begriffe des aktuellen Rasters.
  * Automatisch: gleiche Kategorie + gleiches normalisiertes Wort.
- * Manuell: bestätigte Verknüpfungen (g.links).
+ * Manuell: Jeder Spieler färbt seine eigenen Felder per Antippen (g.marks) – Vertrauenssache.
  * Pro Gruppe zählt jeder Spieler nur einmal (weitere eigene Felder = "doppelt" = rot).
  */
 function evaluate(room, final) {
@@ -361,9 +358,6 @@ function evaluate(room, final) {
     if (byKey.has(key)) union(byKey.get(key), e.id);
     else byKey.set(key, e.id);
   }
-  for (const l of g.links) {
-    if (entries.has(l.a) && entries.has(l.b)) union(l.a, l.b);
-  }
 
   const groups = new Map();
   for (const e of entries.values()) {
@@ -385,6 +379,13 @@ function evaluate(room, final) {
       else if (n === 2) e.color = 'gold';
       else e.color = final ? 'red' : 'white';
     }
+  }
+  // Manuelle Markierungen der Spieler überschreiben die Automatik (nur eigene Felder)
+  for (const e of entries.values()) {
+    const m = g.marks[e.id];
+    if (!m) continue;
+    e.manual = true;
+    e.color = m === 'white' ? (final ? 'red' : 'white') : m;
   }
   return { entries, groups };
 }
@@ -427,7 +428,6 @@ function finishReview(room) {
   // Gruppenübersicht für die Anzeige
   const cats = g.cats[gi].map((c, k) => ({ k, text: c.text, groups: groupsForView(ev, k, null) }));
   g.results[gi] = { grid: gi, cats, players };
-  g.requests = [];
   room.phase = 'roundResult';
 }
 
@@ -442,7 +442,7 @@ function groupsForView(ev, k, meId) {
       n: main.n,
       color: main.color,
       hasMe: meId ? list.some((e) => e.pid === meId) : false,
-      entries: list.map((e) => ({ id: e.id, pid: e.pid, name: e.name, text: e.text, dup: e.dup, cell: e.cell })),
+      entries: list.map((e) => ({ id: e.id, pid: e.pid, name: e.name, text: e.text, dup: e.dup, cell: e.cell, color: e.color, manual: !!e.manual })),
     });
   }
   out.sort((a, b) => order[a.color] - order[b.color] || b.n - a.n);
@@ -481,32 +481,10 @@ function totalsFor(room) {
 // ------------------------------------------------------------------
 // Verknüpfungen (manuelle Phase)
 // ------------------------------------------------------------------
-function groupPids(ev, entryId) {
-  const e = ev.entries.get(entryId);
-  if (!e) return new Set();
-  return new Set(ev.groups.get(e.gid).map((x) => x.pid));
-}
-
-function canMerge(ev, a, b) {
-  const ea = ev.entries.get(a);
-  const eb = ev.entries.get(b);
-  if (!ea || !eb) return 'Begriff nicht mehr vorhanden.';
-  if (ea.k !== eb.k) return 'Nur Begriffe derselben Kategorie können verknüpft werden.';
-  if (ea.pid === eb.pid) return 'Eigene Begriffe kann man nicht miteinander verknüpfen.';
-  if (ea.gid === eb.gid) return 'Die Begriffe gehören schon zusammen.';
-  const pa = groupPids(ev, a);
-  for (const pid of groupPids(ev, b)) {
-    if (pa.has(pid)) return 'Das geht nicht: Dann hätte ein Spieler zwei Begriffe in derselben Gruppe.';
-  }
-  return null;
-}
-
 function cleanupAfterRemoval(room, pid) {
   const g = room.game;
-  if (!g) return;
-  const owner = (entryId) => entryId.split(':')[0];
-  g.links = g.links.filter((l) => owner(l.a) !== pid && owner(l.b) !== pid);
-  g.requests = g.requests.filter((r) => r.from !== pid && r.to !== pid);
+  if (!g || !g.marks) return;
+  for (const id of Object.keys(g.marks)) if (id.split(':')[0] === pid) delete g.marks[id];
 }
 
 // ------------------------------------------------------------------
@@ -577,20 +555,8 @@ function viewFor(room, p, ev) {
   }
 
   if (room.phase === 'review') {
-    const entryInfo = (id) => {
-      const e = ev.entries.get(id);
-      return e ? { id, pid: e.pid, name: e.name, text: e.text, k: e.k } : null;
-    };
     v.review = {
       cats: g.cats[gi].map((c, k) => ({ k, text: c.text, groups: groupsForView(ev, k, p.id) })),
-      links: g.links.map((l) => {
-        const a = entryInfo(l.a);
-        const b = entryInfo(l.b);
-        if (!a || !b) return null;
-        return { id: l.id, a, b, k: a.k, canUndo: isAdmin || a.pid === p.id || b.pid === p.id };
-      }).filter(Boolean),
-      reqIn: g.requests.filter((r) => r.to === p.id).map((r) => ({ id: r.id, from: entryInfo(r.a), to: entryInfo(r.b) })).filter((r) => r.from && r.to),
-      reqOut: g.requests.filter((r) => r.from === p.id).map((r) => ({ id: r.id, from: entryInfo(r.a), to: entryInfo(r.b) })).filter((r) => r.from && r.to),
     };
   }
 
@@ -971,68 +937,20 @@ io.on('connection', (socket) => {
   });
 
   // ---------- Manuelle Auswertung ----------
-  on('linkRequest', ({ cell, target }) => {
+  // Eigenes Feld antippen: weiß -> grün (mehrere haben es) -> gold (genau einer noch) -> weiß
+  on('mark', ({ cell }) => {
     const c = ctx();
     if (!c || c.room.phase !== 'review' || !c.p.grids) return { error: 'Gerade nicht möglich.' };
     const ci = Number(cell);
-    const a = `${c.p.id}:${ci}`;
-    const b = String(target || '');
+    if (!Number.isInteger(ci) || ci < 0 || ci > 8) return { error: 'Ungültiges Feld.' };
+    const id = `${c.p.id}:${ci}`;
     const ev = evaluate(c.room, false);
-    const ea = ev.entries.get(a);
-    const eb = ev.entries.get(b);
-    if (!ea) return { error: 'Wähle zuerst eines deiner Felder.' };
-    if (ea.color !== 'white') return { error: 'Verknüpfen kann man nur eigene weiße Felder.' };
-    if (!eb) return { error: 'Begriff nicht gefunden.' };
-    const why = canMerge(ev, a, b);
-    if (why) return { error: why };
-    const g = c.g;
-    if (g.requests.some((r) => r.a === a && r.b === b)) return { error: 'Diese Anfrage läuft schon.' };
-    // Pro eigenem Feld nur eine offene Anfrage
-    g.requests = g.requests.filter((r) => r.a !== a);
-    if (g.requests.filter((r) => r.from === c.p.id).length >= MAX_OPEN_REQUESTS) return { error: 'Zu viele offene Anfragen.' };
-    g.requests.push({ id: newId(4), a, b, from: c.p.id, to: eb.pid });
+    const e = ev.entries.get(id);
+    if (!e) return { error: 'Leere Felder kann man nicht markieren.' };
+    const next = e.color === 'green' ? 'gold' : e.color === 'gold' ? 'white' : 'green';
+    c.g.marks[id] = next;
     sync(c.room);
-    return { ok: true };
-  });
-
-  on('linkCancel', ({ id }) => {
-    const c = ctx();
-    if (!c || c.room.phase !== 'review') return { error: 'Gerade nicht möglich.' };
-    c.g.requests = c.g.requests.filter((r) => !(r.id === id && r.from === c.p.id));
-    sync(c.room);
-    return { ok: true };
-  });
-
-  on('linkRespond', ({ id, accept }) => {
-    const c = ctx();
-    if (!c || c.room.phase !== 'review') return { error: 'Gerade nicht möglich.' };
-    const g = c.g;
-    const req = g.requests.find((r) => r.id === id && r.to === c.p.id);
-    if (!req) return { error: 'Anfrage nicht mehr vorhanden.' };
-    g.requests = g.requests.filter((r) => r !== req);
-    if (accept) {
-      const ev = evaluate(c.room, false);
-      const why = canMerge(ev, req.a, req.b);
-      if (why) {
-        sync(c.room);
-        return { error: why };
-      }
-      g.links.push({ id: newId(4), a: req.a, b: req.b });
-    }
-    sync(c.room);
-    return { ok: true };
-  });
-
-  on('unlink', ({ id }) => {
-    const c = ctx();
-    if (!c || c.room.phase !== 'review') return { error: 'Gerade nicht möglich.' };
-    const l = c.g.links.find((x) => x.id === id);
-    if (!l) return { error: 'Verknüpfung nicht gefunden.' };
-    const owners = [l.a.split(':')[0], l.b.split(':')[0]];
-    if (!c.isAdmin && !owners.includes(c.p.id)) return { error: 'Das ist nicht deine Verknüpfung.' };
-    c.g.links = c.g.links.filter((x) => x !== l);
-    sync(c.room);
-    return { ok: true };
+    return { ok: true, color: next };
   });
 
   on('endReview', () => {
@@ -1052,8 +970,7 @@ io.on('connection', (socket) => {
     if (g.gridIndex < GRIDS_PER_GAME - 1) {
       g.gridIndex += 1;
       g.cardIndex = 0;
-      g.links = [];
-      g.requests = [];
+      g.marks = {};
       beginChoosing(c.room);
     } else {
       c.room.phase = 'final';

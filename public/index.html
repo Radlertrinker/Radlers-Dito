@@ -241,7 +241,8 @@ table.sc td.rk{width:34px;text-align:center;font-weight:900;color:var(--blue)}
 .rules summary::after{content:"＋";color:var(--turq)}
 .rules details[open] summary::after{content:"－"}
 .rules ul{margin:8px 0 0;padding-left:20px;line-height:1.5}
-.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;border:1px solid rgba(0,0,0,.15)}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;border:1px solid rgba(0,0,0,.15);flex:none}
+.sw.c-gold{background:var(--gold)}.sw.c-green{background:var(--green)}.sw.c-red{background:var(--red)}.sw.c-white{background:#fff}
 
 @media (min-width:700px){
   .cell .t{font-size:18px}.cell .t.s{font-size:15px}.cell .t.xs{font-size:13px}
@@ -425,7 +426,7 @@ table.sc td.rk{width:34px;text-align:center;font-weight:900;color:var(--blue)}
       <li><span class="sw" style="background:var(--gold)"></span> <b>Gold</b>: genau 2 Spieler haben den Begriff → 2 Punkte</li>
       <li><span class="sw" style="background:var(--green)"></span> <b>Grün</b>: 3 oder mehr → 1 Punkt</li>
       <li><span class="sw" style="background:var(--red)"></span> <b>Rot</b>: niemand sonst → 0 Punkte</li>
-      <li>Gleiche Wörter werden automatisch erkannt. Ähnliche (z. B. „Schiff“ ↔ „Piratenschiff“) kannst du verknüpfen: weißes Feld antippen, Begriff aus der Liste wählen – der andere muss bestätigen.</li>
+      <li>Gleiche Wörter werden automatisch erkannt. Den Rest besprecht ihr mündlich und tippt eure eigenen Felder an: <b>1× grün</b>, <b>2× gold</b>, 3× wieder weiß. Ihr vertraut einander 🙂</li>
       <li>Doppelte eigene Begriffe zählen nur einmal.</li>
       <li>Der Spielleiter beendet die Auswertung, dann werden weiße Felder rot.</li></ul></details>
     <details><summary>Linienbonus</summary>
@@ -567,8 +568,7 @@ table.sc td.rk{width:34px;text-align:center;font-weight:900;color:var(--blue)}
       toast(`Neue Kategorie: ${g.cats[g.card] ? g.cats[g.card].text : ''}`);
     }
     if (S.phase === 'choosing' && prev.phase !== 'choosing' && g.drawerId === S.me.id) { vibrate([60, 50, 60]); toast('Du bist dran: Wähle eine Kategorie!'); }
-    if (S.phase === 'review' && prev.phase !== 'review') { vibrate(80); toast('Raster voll – Auswertung!'); ui.sel = null; }
-    if (S.review && prev.review && S.review.reqIn.length > prev.review.reqIn.length) vibrate([30, 30, 30]);
+    if (S.phase === 'review' && prev.phase !== 'review') { vibrate(80); toast('Raster voll – Auswertung!'); }
     if (S.phase === 'roundResult' && prev.phase !== 'roundResult') ui.view = null;
   }
 
@@ -759,7 +759,7 @@ table.sc td.rk{width:34px;text-align:center;font-weight:900;color:var(--blue)}
       const c = g.cats[g.card];
       banner = `<div class="cat-banner"><div class="lbl">Karte ${g.card + 1} · Kategorie</div><div class="txt">${esc(c ? c.text : '')}</div><div class="by">gewählt von ${esc(c ? c.by : '')}</div></div>`;
     } else if (ph === 'review') {
-      banner = `<div class="cat-banner"><div class="lbl">Raster ${g.grid + 1}</div><div class="txt">Auswertung</div><div class="by">Gleiche Begriffe sind schon eingefärbt</div></div>`;
+      banner = `<div class="cat-banner"><div class="lbl">Raster ${g.grid + 1}</div><div class="txt">Auswertung</div><div class="by">Tippe deine Felder: 1× grün · 2× gold</div></div>`;
     }
     $('gBanner').innerHTML = banner;
     $('gChoose').innerHTML = choose;
@@ -784,8 +784,7 @@ table.sc td.rk{width:34px;text-align:center;font-weight:900;color:var(--blue)}
     let gridOpts;
     if (ph === 'review') {
       gridOpts = {
-        tap: (c) => c.color === 'white' && !c.dup,
-        sel: ui.sel,
+        tap: (c) => !!c.v,
         showLock: false,
         lines: [],
       };
@@ -800,8 +799,6 @@ table.sc td.rk{width:34px;text-align:center;font-weight:900;color:var(--blue)}
         showLock: true,
       };
     }
-    if (ui.sel !== null && ph === 'review' && (!S.mine[ui.sel] || S.mine[ui.sel].color !== 'white' || S.mine[ui.sel].dup)) ui.sel = null;
-    gridOpts.sel = ph === 'review' ? ui.sel : null;
     $('gGrid').innerHTML = gridHTML(S.mine || [], gridOpts);
 
     // Auswertung
@@ -824,7 +821,7 @@ table.sc td.rk{width:34px;text-align:center;font-weight:900;color:var(--blue)}
     let adm = '';
     if (isAdmin) {
       if (ph === 'writing') adm = `<div class="card adminbar"><h3>Spielleiter</h3><p class="small muted">Geht automatisch weiter, sobald alle fertig sind. Hängt jemand fest (z. B. Verbindungsprobleme), kannst du manuell weiterschalten.</p><button class="btn secondary block" data-act="advance">${g.card < 2 ? 'Zur nächsten Karte' : 'Auswertung starten'} ⏭</button></div>`;
-      if (ph === 'review') adm = `<div class="card adminbar"><h3>Spielleiter</h3><p class="small muted">Wenn alle fertig verknüpft haben: Auswertung beenden. Alle noch weißen Felder werden dann rot.</p><button class="btn primary block" data-act="endReview">Auswertung beenden</button></div>`;
+      if (ph === 'review') adm = `<div class="card adminbar"><h3>Spielleiter</h3><p class="small muted">Wenn alle ihre Felder getippt haben: Auswertung beenden. Alle noch weißen Felder werden dann rot.</p><button class="btn primary block" data-act="endReview">Auswertung beenden</button></div>`;
     }
     $('gAdmin').innerHTML = adm;
 
@@ -834,41 +831,21 @@ table.sc td.rk{width:34px;text-align:center;font-weight:900;color:var(--blue)}
 
   function renderReview() {
     const ph = S.phase;
-    if (ph !== 'review' || !S.review) { $('gReview').innerHTML = ''; $('gReq').innerHTML = ''; return; }
+    $('gReq').innerHTML = '';
+    if (ph !== 'review' || !S.review) { $('gReview').innerHTML = ''; return; }
     const R = S.review;
     const me = S.me.id;
-    const selCell = ui.sel !== null ? S.mine[ui.sel] : null;
-    const selK = selCell ? selCell.k : null;
-
-    // eingehende Anfragen oben
-    $('gReq').innerHTML = R.reqIn.map((r) => `<div class="req"><p>🔗 <b>${esc(r.from.name)}</b> möchte „<b>${esc(r.from.text)}</b>“ mit deinem „<b>${esc(r.to.text)}</b>“ verknüpfen <span class="small muted">(Kategorie ${r.from.k + 1})</span>.</p><div class="row"><button class="btn primary sm grow" data-act="respond" data-id="${esc(r.id)}" data-ok="1">Annehmen</button><button class="btn danger sm grow" data-act="respond" data-id="${esc(r.id)}" data-ok="0">Ablehnen</button></div></div>`).join('');
-
-    let h = '';
-    if (selCell) h += `<div class="hintbox">Dein Feld „${esc(selCell.v)}“ ist ausgewählt. Wähle unten in Kategorie <span class="kb k${selK}">${selK + 1}</span> einen gleichbedeutenden Begriff – der andere muss bestätigen.</div>`;
-    else h += `<div class="hintbox">Tippe ein eigenes <b>weißes</b> Feld an und verknüpfe es mit einem gleichbedeutenden Begriff eines Mitspielers.</div>`;
-
-    R.reqOut.forEach((r) => { h += `<div class="req" style="background:#f3f9ff;border-color:#b9dcff"><p>⏳ Warte auf <b>${esc(r.to.name)}</b>: „${esc(r.from.text)}“ ↔ „${esc(r.to.text)}“</p><button class="btn secondary sm" data-act="cancelReq" data-id="${esc(r.id)}">Zurückziehen</button></div>`; });
-
-    const pendingTo = new Set(R.reqOut.map((r) => r.to.id));
+    let h = `<div class="hintbox">Besprecht eure Begriffe und tippt dann auf <b>eure eigenen Felder</b>:<br>1× = <span class="sw" style="background:var(--green)"></span> <b>grün</b> (mehrere haben es) · 2× = <span class="sw" style="background:var(--gold)"></span> <b>gold</b> (genau einer noch) · 3× = wieder weiß.<br>Gleiche Wörter sind schon automatisch eingefärbt.</div>`;
     R.cats.forEach((cat) => {
       h += `<div class="card catsec"><div class="cathead"><span class="kb k${cat.k}">${cat.k + 1}</span><span>${esc(cat.text)}</span></div>`;
       cat.groups.forEach((gr) => {
-        const canLinkGroup = selCell && selK === cat.k && !gr.hasMe;
-        h += `<div class="grp ${gr.color}"><div class="gtag">${gr.n > 1 ? `${gr.n} Spieler · ` : ''}${COLOR_NAME[gr.color] || ''}</div>`;
+        h += `<div class="grp">${gr.n > 1 ? `<div class="gtag">automatisch gleich · ${gr.n} Spieler</div>` : ''}`;
         gr.entries.forEach((e) => {
           const mine = e.pid === me;
-          let btn = '';
-          if (canLinkGroup && !mine) btn = pendingTo.has(e.id) ? '<span class="small muted lk">angefragt</span>' : `<button class="btn primary sm lk" data-act="link" data-id="${esc(e.id)}">🔗 Verknüpfen</button>`;
-          h += `<div class="ent ${mine ? 'mine' : ''}"><b>${esc(e.text)}</b><span class="who">${esc(e.name)}${mine ? ' (du)' : ''}${e.dup ? ' · doppelt' : ''}</span>${btn}</div>`;
+          h += `<div class="ent ${mine ? 'mine' : ''}"><span class="sw c-${e.color}"></span><b>${esc(e.text)}</b><span class="who">${esc(e.name)}${mine ? ' (du)' : ''}${e.dup ? ' · doppelt' : ''}${e.manual ? ' · getippt' : ''}</span></div>`;
         });
         h += '</div>';
       });
-      const links = R.links.filter((l) => l.k === cat.k);
-      if (links.length) {
-        h += '<div class="links"><b>Verknüpfungen:</b>';
-        links.forEach((l) => { h += `<div class="l">🔗 „${esc(l.a.text)}“ (${esc(l.a.name)}) ↔ „${esc(l.b.text)}“ (${esc(l.b.name)}) ${l.canUndo ? `<button class="btn ghost sm" data-act="unlink" data-id="${esc(l.id)}">lösen</button>` : ''}</div>`; });
-        h += '</div>';
-      }
       h += '</div>';
     });
     $('gReview').innerHTML = h;
@@ -1026,9 +1003,9 @@ table.sc td.rk{width:34px;text-align:center;font-weight:900;color:var(--blue)}
         const i = Number(el.dataset.i);
         if (!S || !S.mine) return;
         if (S.phase === 'review') {
-          const c = S.mine[i];
-          if (c.color === 'white' && !c.dup) { ui.sel = ui.sel === i ? null : i; renderGame(); if (ui.sel !== null) { const t = document.querySelectorAll('.catsec')[c.k]; if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
-          else if (c.v) toast(c.dup ? 'Doppelter eigener Begriff – zählt nur einmal.' : c.color === 'gold' || c.color === 'green' ? 'Schon ein Treffer 🎉' : '');
+          if (!S.mine[i].v) return;
+          const r = await emit('mark', { cell: i });
+          if (r.ok) vibrate(r.color === 'gold' ? [25, 40, 25] : 25);
           return;
         }
         if (S.phase === 'writing' || S.phase === 'choosing') openSheet(i);
@@ -1038,10 +1015,6 @@ table.sc td.rk{width:34px;text-align:center;font-weight:900;color:var(--blue)}
       case 'sheetClose': closeSheet(); break;
       case 'advance': if (confirm(S.game.card < 2 ? 'Jetzt zur nächsten Karte wechseln? Ausgefüllte Felder werden gesperrt.' : 'Jetzt die Auswertung starten? Wer noch nichts nachgetragen hat, kann es dann nicht mehr.')) emit('adminAdvance'); break;
       case 'endReview': if (confirm('Auswertung beenden? Alle noch weißen Felder werden rot.')) emit('endReview'); break;
-      case 'link': { if (ui.sel === null) return; const r = await emit('linkRequest', { cell: ui.sel, target: id }); if (r.ok) { toast('Anfrage gesendet – warte auf Bestätigung.'); ui.sel = null; renderGame(); } break; }
-      case 'cancelReq': emit('linkCancel', { id }); break;
-      case 'respond': { const r = await emit('linkRespond', { id, accept: el.dataset.ok === '1' }); if (r.ok && el.dataset.ok === '1') vibrate(30); break; }
-      case 'unlink': emit('unlink', { id }); break;
       case 'viewGrid': ui.view = id; renderResult(); break;
       case 'next': emit('nextStep'); break;
       case 'newGame': if (confirm('Neues Spiel starten? Alle gehen zurück in die Lobby.')) emit('newGame'); break;
