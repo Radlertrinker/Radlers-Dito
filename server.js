@@ -148,7 +148,7 @@ function createRoom() {
 }
 
 // Spieler-Icons (Bier-Etiketten), nur bekannte Kennungen werden übernommen
-const BIER_IDS = new Set(['becks', 'krombacher', 'bitburger', 'warsteiner', 'paulaner', 'erdinger', 'veltins', 'radeberger', 'jever', 'franziskaner', 'augustiner', 'hasseroeder', 'rothaus', 'flens', 'spaten', 'loewenbraeu', 'tegernseer', 'stoertebeker']);
+const BIER_IDS = new Set(['becks', 'krombacher', 'bitburger', 'warsteiner', 'paulaner', 'erdinger', 'veltins', 'radeberger', 'jever', 'franziskaner', 'augustiner', 'hasseroeder', 'rothaus', 'flens', 'spaten', 'loewenbraeu', 'tegernseer', 'stoertebeker', 'goesser', 'chiemseer', 'oettinger', 'stiegl', 'koenig', 'diebels', 'holsten', 'astra', 'koestritzer', 'wernesgruener', 'hackerpschorr', 'hofbraeu', 'ayinger', 'andechser', 'licher', 'einbecker', 'karlsberg', 'gaffel', 'frueh', 'schneider', 'zipfer']);
 const cleanAvatar = (a) => (typeof a === 'string' && BIER_IDS.has(a) ? a : '');
 
 function newPlayer(name, key, status, avatar) {
