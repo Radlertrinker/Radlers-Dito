@@ -147,11 +147,16 @@ function createRoom() {
   return room;
 }
 
-function newPlayer(name, key, status) {
+// Spieler-Icons (Bier-Etiketten), nur bekannte Kennungen werden übernommen
+const BIER_IDS = new Set(['becks', 'krombacher', 'bitburger', 'warsteiner', 'paulaner', 'erdinger', 'veltins', 'radeberger', 'jever', 'franziskaner', 'augustiner', 'hasseroeder', 'rothaus', 'flens', 'spaten', 'loewenbraeu', 'tegernseer', 'stoertebeker']);
+const cleanAvatar = (a) => (typeof a === 'string' && BIER_IDS.has(a) ? a : '');
+
+function newPlayer(name, key, status, avatar) {
   return {
     id: newId(),
     key,
     name,
+    avatar: cleanAvatar(avatar),
     status, // active | waiting
     connected: false,
     socketId: null,
@@ -497,10 +502,11 @@ function viewFor(room, p, ev) {
     code: room.code,
     phase: room.phase,
     gameNo: room.gameNo,
-    me: { id: p.id, name: p.name, status: p.status, isAdmin },
+    me: { id: p.id, name: p.name, avatar: p.avatar || '', status: p.status, isAdmin },
     players: room.players.map((x) => ({
       id: x.id,
       name: x.name,
+      avatar: x.avatar || '',
       connected: x.connected,
       status: x.status,
       isAdmin: x.id === room.adminId,
@@ -534,6 +540,7 @@ function viewFor(room, p, ev) {
       return {
         id: x.id,
         name: x.name,
+        avatar: x.avatar || '',
         connected: x.connected,
         counts: [0, 1, 2].map((k) => countFor(grid, k)),
         filled: grid.filter((c) => c.v).length,
@@ -742,7 +749,7 @@ io.on('connection', (socket) => {
   };
 
   // ---------- Raum erstellen ----------
-  on('createRoom', ({ name, pin, clientKey }) => {
+  on('createRoom', ({ name, pin, clientKey, avatar }) => {
     const ip = clientIp(socket);
     const f = pinFails.get(ip);
     if (f && f.until > Date.now()) return { error: 'Zu viele falsche PIN-Versuche. Bitte in ein paar Minuten nochmal.' };
@@ -763,7 +770,7 @@ io.on('connection', (socket) => {
     if (!nm) return { error: 'Bitte gib deinen Namen ein.' };
     if (rooms.size >= MAX_ROOMS) return { error: 'Der Server ist gerade voll. Bitte später nochmal versuchen.' };
     const room = createRoom();
-    const p = newPlayer(nm, clientKey, 'active');
+    const p = newPlayer(nm, clientKey, 'active', avatar);
     room.players.push(p);
     room.adminId = p.id;
     attach(socket, room, p);
@@ -772,7 +779,7 @@ io.on('connection', (socket) => {
   });
 
   // ---------- Beitreten ----------
-  on('joinRoom', ({ code, name, clientKey }) => {
+  on('joinRoom', ({ code, name, clientKey, avatar }) => {
     const c = String(code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
     const room = rooms.get(c);
     if (!room) return { error: 'Diesen Raum gibt es nicht (mehr). Code prüfen!' };
@@ -784,6 +791,7 @@ io.on('connection', (socket) => {
     let p = room.players.find((x) => x.key === clientKey);
     if (p) {
       if (nm !== p.name && !nameTaken(room, nm, p.id) && room.phase === 'lobby') p.name = nm;
+      if (avatar !== undefined) p.avatar = cleanAvatar(avatar);
       attach(socket, room, p);
       sync(room);
       return { ok: true, code: room.code, resumed: true };
@@ -793,6 +801,7 @@ io.on('connection', (socket) => {
     if (same) {
       if (same.connected) return { error: 'Dieser Name ist schon vergeben. Bitte wähle einen anderen.' };
       same.key = clientKey;
+      if (avatar !== undefined) same.avatar = cleanAvatar(avatar);
       attach(socket, room, same);
       sync(room);
       return { ok: true, code: room.code, resumed: true };
@@ -803,7 +812,7 @@ io.on('connection', (socket) => {
     let status = 'active';
     if (room.phase !== 'lobby' || active >= MAX_PLAYERS) status = 'waiting';
     if (status === 'waiting' && waiting >= MAX_WAITING) return { error: 'Der Raum ist voll.' };
-    p = newPlayer(nm, clientKey, status);
+    p = newPlayer(nm, clientKey, status, avatar);
     room.players.push(p);
     attach(socket, room, p);
     sync(room);
