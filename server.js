@@ -20,6 +20,7 @@ const QRCode = require('qrcode');
 const PORT = Number(process.env.PORT) || 3000;
 const HOST_PIN = String(process.env.HOST_PIN || '').trim();
 const MAX_ROOMS = Number(process.env.MAX_ROOMS) || 20;
+const HUB_URL = /^https?:\/\/[^\s"'<>]+$/.test(String(process.env.HUB_URL || '')) ? String(process.env.HUB_URL) : '';
 
 const MIN_PLAYERS = 3;
 const MAX_PLAYERS = 15;
@@ -589,7 +590,8 @@ app.use((req, res, next) => {
   next();
 });
 
-app.get('/healthz', (req, res) => res.json({ ok: true, rooms: rooms.size }));
+app.get('/healthz', (req, res) => { res.set('Access-Control-Allow-Origin', '*'); res.json({ ok: true, rooms: rooms.size }); });
+app.get('/config.json', (req, res) => res.set('Cache-Control', 'no-cache').json({ hub: HUB_URL }));
 
 app.get('/qr/:code.svg', async (req, res) => {
   const code = String(req.params.code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);

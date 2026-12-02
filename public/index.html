@@ -352,6 +352,7 @@ table.sc td.rk{width:34px;text-align:center;font-weight:900;color:var(--blue)}
     <div class="logo"><span class="logo-can" aria-hidden="true"><svg width="30" height="30" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#0b5e2f"/><stop offset=".45" stop-color="#14a04f"/><stop offset="1" stop-color="#0a5229"/></linearGradient><linearGradient id="cy" x1="0" x2="1"><stop offset="0" stop-color="#eaaa00"/><stop offset=".45" stop-color="#ffe14d"/><stop offset="1" stop-color="#e2a400"/></linearGradient><linearGradient id="cr" x1="0" x2="1"><stop offset="0" stop-color="#9aa4ad"/><stop offset=".5" stop-color="#eef2f5"/><stop offset="1" stop-color="#8d97a0"/></linearGradient></defs><rect x="17" y="9" width="30" height="47" rx="5" fill="url(#cg)"/><rect x="17" y="24" width="30" height="31" fill="url(#cy)"/><rect x="19" y="4" width="26" height="7" rx="3" fill="url(#cr)"/><rect x="19" y="54" width="26" height="6" rx="3" fill="url(#cr)"/><rect x="29" y="5.5" width="8" height="2.4" rx="1.2" fill="#6b757e"/><text x="32" y="20" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="7" fill="#ffd200">Gösser</text><text x="32" y="33" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="6" letter-spacing=".1" fill="#0b7a3b">RADLER</text><circle cx="32" cy="45.5" r="6.5" fill="#fff3a6" stroke="#0b7a3b" stroke-width="1.3"/><path d="M32 39.5v12M26 45.5h12M27.6 41.1l8.8 8.8M36.4 41.1l-8.8 8.8" stroke="#eaaa00" stroke-width="1"/><rect x="20" y="10" width="3" height="44" rx="1.5" fill="#fff" opacity=".25"/></svg></span>Radlers Dito</div>
     <div class="sp"></div>
     <span id="topCode" class="chip-code hidden"></span>
+    <a class="icon-btn hidden" id="hubBtn" href="https://radlertrinker.github.io/Radlers-Bierkasten/" aria-label="Alle Spiele" style="text-decoration:none">🏠</a>
     <button class="icon-btn" id="soundBtn" data-act="sound" aria-label="Ton an/aus">🔊</button>
     <button class="icon-btn" data-act="rules" aria-label="Spielregeln">?</button>
   </div>
@@ -708,6 +709,12 @@ const BIER_CSS='.bier{display:block;flex:none;border-radius:50%;filter:drop-shad
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => show(t, false), err ? 3800 : 2600);
   }
+
+  // Link zurück zur Spiele-Übersicht (Radlers Bierkasten); HUB_URL auf dem Server kann ihn ändern
+  const HUB_DEFAULT = 'https://radlertrinker.github.io/Radlers-Bierkasten/';
+  const setHub = (u) => { const b = $('hubBtn'); if (!b) return; b.href = (u && /^https?:\/\//.test(u)) ? u : HUB_DEFAULT; show(b, true); };
+  setHub('');
+  fetch('/config.json').then((r) => r.json()).then((c) => setHub(c.hub)).catch(() => {});
 
   // ---------------- Verbindung ----------------
   const socket = io({ reconnectionDelay: 800, reconnectionDelayMax: 4000, timeout: 20000 });
