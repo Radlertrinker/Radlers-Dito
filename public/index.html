@@ -710,11 +710,10 @@ const BIER_CSS='.bier{display:block;flex:none;border-radius:50%;filter:drop-shad
     toastTimer = setTimeout(() => show(t, false), err ? 3800 : 2600);
   }
 
-  // Link zurück zur Spiele-Übersicht (Radlers Bierkasten); HUB_URL auf dem Server kann ihn ändern
+  // Link zurück zur Spiele-Übersicht (Radlers Bierkasten)
   const HUB_DEFAULT = 'https://radlertrinker.github.io/Radlers-Bierkasten/';
-  const setHub = (u) => { const b = $('hubBtn'); if (!b) return; b.href = (u && /^https?:\/\//.test(u)) ? u : HUB_DEFAULT; show(b, true); };
+  const setHub = () => { const b = $('hubBtn'); if (!b) return; b.href = HUB_DEFAULT; show(b, true); }; // immer die feste Adresse (Groß-/Kleinschreibung zählt)
   setHub('');
-  fetch('/config.json').then((r) => r.json()).then((c) => setHub(c.hub)).catch(() => {});
 
   // ---------------- Verbindung ----------------
   const socket = io({ reconnectionDelay: 800, reconnectionDelayMax: 4000, timeout: 20000 });
