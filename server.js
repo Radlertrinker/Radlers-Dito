@@ -39,8 +39,8 @@ const COL_POINTS = [1, 2, 3]; // links, Mitte, rechts
 const ROOM_IDLE_MS = 2 * 60 * 60 * 1000;    // 2 h ohne jede Aktion -> löschen
 const ROOM_EMPTY_MS = 15 * 60 * 1000;       // 15 min niemand verbunden -> löschen
 const ROOM_FINISHED_MS = 30 * 60 * 1000;    // 30 min nach Endwertung ohne neues Spiel -> löschen
-const ADMIN_GRACE_MS = 45 * 1000;           // so lange darf der Admin offline sein
-const DRAWER_GRACE_MS = 20 * 1000;          // so lange wartet man auf eine:n Kartenzieher:in offline
+const ADMIN_GRACE_MS = Number(process.env.ADMIN_GRACE_MS) || 5 * 60 * 1000;       // so lange darf der Admin offline sein (z. B. Link per WhatsApp teilen)
+const DRAWER_GRACE_MS = Number(process.env.DRAWER_GRACE_MS) || 60 * 1000;          // so lange wartet man auf eine:n Kartenzieher:in offline
 
 const PIN_MAX_FAILS = 6;
 const PIN_BLOCK_MS = 10 * 60 * 1000;
@@ -640,12 +640,13 @@ function deleteRoom(room, reason) {
   rooms.delete(room.code);
 }
 
+// Neuer Admin: wer am längsten im Raum ist (players ist in Beitrittsreihenfolge), aktive Spieler zuerst
 function pickNewAdmin(room) {
   const cands = room.players.filter((p) => p.connected && p.id !== room.adminId);
   const pref = cands.filter((p) => p.status === 'active');
   const pool = pref.length ? pref : cands;
   if (!pool.length) return false;
-  room.adminId = pool[crypto.randomInt(pool.length)].id;
+  room.adminId = pool[0].id;
   return true;
 }
 
@@ -662,7 +663,7 @@ function removePlayer(room, pid) {
     return;
   }
   if (room.adminId === pid) {
-    if (!pickNewAdmin(room)) room.adminId = room.players[crypto.randomInt(room.players.length)].id;
+    if (!pickNewAdmin(room)) room.adminId = room.players[0].id;
   }
   if (room.game) {
     cleanupAfterRemoval(room, pid);
@@ -686,6 +687,8 @@ function attach(socket, room, p) {
   p.connected = true;
   p.disconnectedAt = null;
   room.emptySince = null;
+  // Wer das Spiel erstellt hat, bekommt die Spielleitung zurück, wenn er wiederkommt
+  if (room.creatorId === p.id && room.adminId !== p.id) room.adminId = p.id;
   socket.data = { code: room.code, pid: p.id };
 }
 
@@ -775,6 +778,7 @@ io.on('connection', (socket) => {
     const p = newPlayer(nm, clientKey, 'active', avatar);
     room.players.push(p);
     room.adminId = p.id;
+    room.creatorId = p.id;
     attach(socket, room, p);
     sync(room);
     return { ok: true, code: room.code };
